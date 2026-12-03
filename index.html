@@ -555,7 +555,7 @@ body.race #tutSkip{top:calc(124px + env(safe-area-inset-top))}
 <div id="dBar"><button class="btn" id="dP" aria-label="前の車">◀︎</button><button class="btn" id="dBuy"></button><button class="btn" id="dSnd">♪ 試聴</button><button class="btn" id="dBack">BACK</button><button class="btn" id="dX" aria-label="次の車">▶︎</button></div>
 </div>
 <div class="ov scr" id="settings"><h2>SETTINGS</h2><div class="sub">変更は自動で保存されます</div>
-<button class="btn" id="sL"></button><button class="btn" id="sQ"></button><button class="btn" id="sS"></button><button class="btn" id="sD"></button><button class="btn" id="sV"></button><button class="btn" id="sDM"></button><button class="btn" id="sCX"></button><button class="btn" id="sAC"></button><button class="btn" id="sMB"></button><button class="btn" id="sHN"></button><button class="btn" id="sTR" style="display:none"></button><button class="btn" id="sSZ" style="display:none"></button><button class="btn" id="sDev">開発者コード</button><button class="btn" id="sBack">BACK</button></div>
+<button class="btn" id="sL"></button><button class="btn" id="sQ"></button><button class="btn" id="sS"></button><button class="btn" id="sD"></button><button class="btn" id="sV"></button><button class="btn" id="sDM"></button><button class="btn" id="sCX"></button><button class="btn" id="sAC"></button><button class="btn" id="sMB"></button><button class="btn" id="sRF"></button><button class="btn" id="sHN"></button><button class="btn" id="sTR" style="display:none"></button><button class="btn" id="sSZ" style="display:none"></button><button class="btn" id="sDev">開発者コード</button><button class="btn" id="sBack">BACK</button></div>
 <div class="ov scr" id="news"><h2>NEWS</h2><div class="sub" style="margin:0">Announcements from the team</div>
 <div class="card" style="padding:4px 12px"><div id="nwList"></div></div>
 <button class="btn" id="nwBack">BACK</button></div>
@@ -3479,7 +3479,7 @@ function gtLampMk(flat,col){
   'else{vec4 mv=viewMatrix*wc;s*=(1.+d*.0035);mv.xy+=position.xy*s;gl_Position=projectionMatrix*mv;}}';
  const fc='varying vec2 vUv;varying float vA;uniform vec3 uCol;uniform float uFlat,uWet,uK;'+
   'void main(){float r=length(vUv-.5)*2.;float e=smoothstep(1.,.55,r);float g;'+
-  'if(uFlat>.5){g=exp(-r*r*3.4)*.62*(1.+uWet*.7);}else{g=(exp(-r*r*6.)*.55+exp(-r*r*55.)*.9)*(1.-uWet*.15);}'+
+  'if(uFlat>.5){g=exp(-r*r*3.4)*.62*(1.-uWet*.6);}else{g=(exp(-r*r*6.)*.55+exp(-r*r*55.)*.9)*(1.-uWet*.15);}'+
   'g*=e*vA*(uFlat>.5?uK:mix(1.,uK,.5));if(g<.003)discard;gl_FragColor=vec4(uCol*g,1.);}';
  const m=new T.ShaderMaterial({vertexShader:vc,fragmentShader:fc,uniforms:{uK:(GTL.uK=GTL.uK||{value:1}),uNight:GTL.uNight,uWet:GTL.uWet,uFlat:{value:flat},uCol:{value:new T.Color(col[0],col[1],col[2])}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false});
  if(flat){m.polygonOffset=true;m.polygonOffsetFactor=-6;m.polygonOffsetUnits=-6}return m}
@@ -14104,7 +14104,7 @@ function resize(){const[w,h]=vsz();
 
  RSZ={w,h,pr};R.setPixelRatio(pr);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();fx.width=w;fx.height=h}
 function resizeSoon(){resize();[60,150,300,600,1000].forEach(t=>setTimeout(resize,t))}
-function setUI(){try{const b2=$('sSZ');if(b2){b2.style.display=S.cheatAl?'':'none';b2.textContent='PINO SIZE  ×'+chSzV().toFixed(2)}}catch(e){}try{const b=$('sTR');if(b){b.style.display=S.cheatAl?'':'none';b.textContent='TRAFFIC  '+TRN[S.trD==null?2:S.trD]}}catch(e){}{const e=$('sMB');if(e)e.textContent='MOTION BLUR  '+(S.mbl===0?'OFF':'ON')}{const e=$('sAC');if(e)e.textContent='ACCEL  '+(S.acm?'スワイプで調整':'押すと全開')}{const e=$('sHN');if(e)e.textContent='DRIVER  '+(S.hnd===0?'OFF':'ON')}$('sL').textContent='LAPS  '+S.laps;$('sQ').textContent='QUALITY  '+QN[S.q];$('sS').textContent='MUSIC  '+(S.bgm!==0?'ON':'OFF');$('sD').textContent='AI LEVEL  '+DN[S.diff];$('sV').textContent='NAVI VOICE  '+(S.nvv===0?'OFF':'ON');{const e=$('sDM');if(e)try{e.textContent='DAMAGE  '+DMG.label()}catch(_){e.textContent='DAMAGE'}}{const e=$('sCX');if(e)try{e.textContent='CRASH PHYSICS  '+(CRX.on?'ON':'OFF')}catch(_){e.textContent='CRASH PHYSICS'}}dl.castShadow=S.q>0;moneyUI()}
+function setUI(){try{const b2=$('sSZ');if(b2){b2.style.display=S.cheatAl?'':'none';b2.textContent='PINO SIZE  ×'+chSzV().toFixed(2)}}catch(e){}try{const b=$('sTR');if(b){b.style.display=S.cheatAl?'':'none';b.textContent='TRAFFIC  '+TRN[S.trD==null?2:S.trD]}}catch(e){}{const e=$('sMB');if(e)e.textContent='MOTION BLUR  '+(S.mbl===0?'OFF':'ON')}{const e=$('sRF');if(e)e.textContent='REFLECTION  '+(['OFF','MID','HIGH'][S.rfx==null?2:S.rfx])}{const e=$('sAC');if(e)e.textContent='ACCEL  '+(S.acm?'スワイプで調整':'押すと全開')}{const e=$('sHN');if(e)e.textContent='DRIVER  '+(S.hnd===0?'OFF':'ON')}$('sL').textContent='LAPS  '+S.laps;$('sQ').textContent='QUALITY  '+QN[S.q];$('sS').textContent='MUSIC  '+(S.bgm!==0?'ON':'OFF');$('sD').textContent='AI LEVEL  '+DN[S.diff];$('sV').textContent='NAVI VOICE  '+(S.nvv===0?'OFF':'ON');{const e=$('sDM');if(e)try{e.textContent='DAMAGE  '+DMG.label()}catch(_){e.textContent='DAMAGE'}}{const e=$('sCX');if(e)try{e.textContent='CRASH PHYSICS  '+(CRX.on?'ON':'OFF')}catch(_){e.textContent='CRASH PHYSICS'}}dl.castShadow=S.q>0;moneyUI()}
 $('sL').onclick=()=>{S.laps=LAPS[(LAPS.indexOf(S.laps)+1)%3]||3;setUI();save()};
 $('sSZ').onclick=()=>devAsk('ぴの・セレナの大きさ(倍率 0.1〜10。1=ふつう / 0.5=半分 / 2=2倍)',c=>{if(c===null)return;const t=String(c).replace(/[０-９]/g,x=>String.fromCharCode(x.charCodeAt(0)-65248)).replace(/[．。]/g,'.').replace(/[^\d.]/g,''),v=parseFloat(t);if(!(v>0)){toast('数字を入力してください',1600);return}chSzSet(v)},{type:'text',mode:'decimal',val:chSzV().toFixed(2)});
 $('sTR').onclick=()=>{S.trD=((S.trD==null?2:S.trD)+1)%TRD.length;setUI();save();toast('交通量: '+TRN[S.trD]+'(次のレースから)',1800)};
@@ -14114,7 +14114,7 @@ $('sD').onclick=()=>{S.diff=(S.diff+1)%3;setUI();save()};
 $('sDM').onclick=()=>{DMG.cycle();setUI()};
 $('sAC').onclick=()=>{S.acm=S.acm?0:1;setUI();save();try{gasLv()}catch(e){}toast(S.acm?'アクセル: ボタンの中で指を上へ動かすほど強く踏みます':'アクセル: 押すと全開',2200)};
 $('sHN').onclick=()=>{S.hnd=S.hnd===0?1:0;setUI();save()};
-$('sMB').onclick=()=>{S.mbl=S.mbl===0?1:0;setUI();save()};
+$('sMB').onclick=()=>{S.mbl=S.mbl===0?1:0;setUI();save()};$('sRF').onclick=()=>{const v=S.rfx==null?2:S.rfx;S.rfx=v===0?2:v-1;setUI();save()};
 $('sCX').onclick=()=>{CRX.on=!CRX.on;try{localStorage.setItem('sgt3_crx',CRX.on?'1':'0')}catch(e){}setUI()};
 $('sV').onclick=()=>{S.nvv=S.nvv===0?1:0;setUI();save();if(S.nvv===0){try{speechSynthesis.cancel()}catch(e){}}else navSay('ナビの音声案内をオンにしました。',3)};
 addEventListener('resize',resizeSoon);addEventListener('orientationchange',resizeSoon);addEventListener('pageshow',resizeSoon);
@@ -17903,7 +17903,7 @@ GFX.apply=function(cols,t,w){
  const si=nt?7:clear?60:cl?5:w==='snow'?2.5:0;
  const gg=nt?.18:clear?(t==='day'?1:1.7):cl?.55:w==='rain'?.12:.35;
  skyU.uSI.value=GFX.hdr?si:Math.min(si,3);skyU.uGl.value=gg;skyU.uCos.value=nt?.99988:t==='day'?.999925:.99989;
- GFX.thr=nt?.9:(t==='day'?1.5:1.25);GFX.bloom=(nt?.62:t==='day'?.42:.5)*(w==='rain'?.85:1);
+ GFX.thr=nt?.9:(t==='day'?1.5:1.25);GFX.bloom=(nt?.62:t==='day'?.42:.5)*(w==='rain'?(nt?1.35:1.0):1);
   GFX.flare=nt?0:(clear?(t==='day'?.85:1.1):cl?.12:w==='snow'?.18:0);
   /* GFX3: 雲の量・厚み・明るさ(天気と時間帯ごと) */
   const it=(WX.cur&&WX.cur.i)||'normal',dk=t==='dawn'||t==='dusk';
@@ -18016,8 +18016,124 @@ function frame(scene,camera){
  pass(mC,null);
  if(selfTest<3){selfTest++;if(selfTest===2){for(const m of[mB,mD,mU,mR,mV,mC]){if(m!==mR&&!linkOK(m)){off('shader');_r(scene,camera);return}}try{GXF.check()}catch(e){}if(!linkOK(skyM)){off('sky shader');_r(scene,camera);return}}}
 }
+/* ===== RDX: REALITY DRIVE由来の反射（車体へのリアルタイム映り込み・濡れた路面の鏡面反射・ガラスのフレネル） =====
+   ・車体：自分の車の位置で周囲を全方向から撮り直し（1フレームに1〜2面ずつ）、粗さごとにぼかして塗装・ガラス・メッキに映す。
+     走っている場所の建物・木・道路・空がそのまま映る（以前はスタート地点で撮った景色）。
+   ・濡れた路面：路面で折り返したカメラで実際のシーンを描き、水たまりは鏡のように、それ以外の濡れた路面はにじんで映る。
+   ・SETTINGS「REFLECTION」：HIGH（車体＋路面）／MID（車体のみ）／OFF（従来どおり） */
+const RDX={face:-6,cube:null,ccam:null,pm:null,envT:null,model:null,saved:[],refl:null,rcam:new T.PerspectiveCamera(),roads:new Set(),dummy:null,on:false,
+ U:{uRdRefl:{value:null},uRdMat:{value:new T.Matrix4()},uRdOn:{value:0},uRdH:{value:0},uRdWet:{value:0}},
+ n:new T.Vector3(0,1,0),rw:new T.Vector3(),cw:new T.Vector3(),view:new T.Vector3(),la:new T.Vector3(),tg:new T.Vector3(),rot:new T.Matrix4(),pl:new T.Plane(),cp:new T.Vector4(),q:new T.Vector4(),sp:new T.Vector3()};
+window.__RDX=RDX;
+RDX.lvl=()=>S.rfx==null?2:S.rfx;
+RDX.dummy=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1,T.RGBAFormat);RDX.dummy.needsUpdate=true;RDX.U.uRdRefl.value=RDX.dummy;
+/* PMREM（r128は毎回描画先を作り直すので、使い回すように差し替え） */
+function rdxPm(){
+ if(RDX.pm)return RDX.pm;const pm=new T.PMREMGenerator(R);const alloc=pm._allocateTargets.bind(pm);let out=null,pp=null;
+ pm._allocateTargets=function(tex){if(!out){out=alloc(tex);pp=pm._pingPongRenderTarget}else pm._pingPongRenderTarget=pp;return out};
+ pm._cleanup=function(o){R.setRenderTarget(null);o.scissorTest=false;o.viewport.set(0,0,o.width,o.height);o.scissor.set(0,0,o.width,o.height)};
+ return RDX.pm=pm}
+const RDX_OUT='gl_FragColor = vec4( outgoingLight, diffuseColor.a );';
+/* ガラス：見る角度が浅いほど反射が強く、正面からは透ける（フレネル） */
+function rdxGlass(m){
+ if(!m||m.userData.rdxG||!m.transparent||m.opacity>.75||!m.isMeshStandardMaterial)return;m.userData.rdxG=1;
+ const prev=m.onBeforeCompile,pk=m.customProgramCacheKey?m.customProgramCacheKey():'';
+ m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);sh.fragmentShader=sh.fragmentShader.replace(RDX_OUT,'diffuseColor.a=mix(diffuseColor.a,1.,pow(1.-abs(dot(normal,normalize(vViewPosition))),5.)*.9);\n'+RDX_OUT)};
+ m.customProgramCacheKey=()=>pk+'|rdxG';m.envMapIntensity=Math.max(m.envMapIntensity||1,1.6);m.needsUpdate=true}
+/* 路面：濡れたときに平面反射を合成（水たまりは鏡、それ以外はにじむ） */
+function rdxRoad(m){
+ if(!m||RDX.roads.has(m)||!m.isMeshStandardMaterial)return;RDX.roads.add(m);
+ const prev=m.onBeforeCompile,pk=m.customProgramCacheKey?m.customProgramCacheKey():'';
+ m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);Object.assign(sh.uniforms,RDX.U);
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRdW;').replace('#include <project_vertex>','#include <project_vertex>\nvRdW=(modelMatrix*vec4(transformed,1.)).xyz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRdW;uniform sampler2D uRdRefl;uniform mat4 uRdMat;uniform float uRdOn,uRdH,uRdWet;float rdPud=0.;\nfloat rdH1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat rdN1(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rdH1(i),rdH1(i+vec2(1,0)),f.x),mix(rdH1(i+vec2(0,1)),rdH1(i+vec2(1,1)),f.x),f.y);}')
+   /* 濡れた路面: 水が細かい凹凸を埋めて表面がなめらかになる(キラキラした波模様にならない)。暗く、つやが出る */
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(uRdWet>.01){rdPud=smoothstep(.5,.7,rdN1(vRdW.xz*.09)*.6+rdN1(vRdW.xz*.31)*.4);diffuseColor.rgb*=mix(1.,mix(.62,.42,rdPud),uRdWet);roughnessFactor=mix(roughnessFactor,mix(.3,.05,rdPud),uRdWet);}')
+   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(uRdWet>.01){vec3 fnR=normalize(vNormal);if(dot(fnR,normal)<0.)fnR=-fnR;normal=normalize(mix(normal,fnR,uRdWet*mix(.86,.97,rdPud)));}')
+   .replace(RDX_OUT,`if(uRdOn>.5&&uRdWet>.01){
+    float pud=rdPud;
+    vec4 rc=uRdMat*vec4(vRdW,1.);vec2 ruv=rc.xy/rc.w;
+    vec3 upV=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);
+    ruv+=(normal.xy-upV.xy)*(.006+.012*pud);
+    float edge=smoothstep(0.,.03,ruv.x)*smoothstep(1.,.97,ruv.x)*smoothstep(0.,.03,ruv.y)*smoothstep(1.,.97,ruv.y);
+    ruv=clamp(ruv,.002,.998);
+    vec3 Vr=normalize(cameraPosition-vRdW);float Fr=.02+.98*pow(1.-clamp(Vr.y,0.,1.),5.);
+    /* 実際の濡れた路面のように、映り込みは縦に長く伸びる(街灯・テールランプが縦の光の筋になる) */
+    float sL=mix(.05,.01,pud);vec3 acc=vec3(0.);float ws=0.;
+    for(int i=0;i<9;i++){float t=(float(i)-4.)/4.;float wt=exp(-t*t*2.2);acc+=texture2D(uRdRefl,clamp(ruv+vec2(0.,t*sL),.002,.998),mix(1.6,.3,pud)).rgb*wt;ws+=wt;}
+    vec3 rS=texture2D(uRdRefl,ruv).rgb,rB=acc/ws;
+    float hf=1.-smoothstep(.8,3.5,abs(vRdW.y-uRdH));
+    float amt=clamp((pud*.95+(1.-pud)*.72)*Fr*edge*hf*uRdWet,0.,.96);
+    outgoingLight=mix(outgoingLight,mix(rB,mix(rB,rS,.7),pud),amt);
+   }\n`+RDX_OUT)};
+ m.customProgramCacheKey=()=>pk+'|rdxR';m.needsUpdate=true}
+function rdxRoadsScan(){
+ try{if(WXM.road)rdxRoad(WXM.road)}catch(e){}
+ try{if(OWE&&OWE.list)for(const e of OWE.list){if(e.wx&&e.wx.road)rdxRoad(e.wx.road)}}catch(e){}}
+/* 車（自分の車＋周りの車）の材質へ動的な反射を割り当てる */
+RDX.mset=new Set();RDX.models=new Set();
+function rdxApplyModel(model){
+ if(!model||!RDX.envT||RDX.models.has(model))return;RDX.models.add(model);
+ model.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{
+  if(!m||RDX.mset.has(m)||!m.isMeshStandardMaterial)return;RDX.mset.add(m);RDX.saved.push({m,e:m.envMap});m.envMap=RDX.envT;m.needsUpdate=true;rdxGlass(m)})})}
+function rdxApplyCar(model){
+ if(model===null){for(const s of RDX.saved){s.m.envMap=s.e;s.m.needsUpdate=true}RDX.saved=[];RDX.mset.clear();RDX.models.clear();RDX.model=null;return}
+ RDX.model=model;rdxApplyModel(model);
+ try{for(const c of cars)if(c&&c.model)rdxApplyModel(c.model)}catch(e){}}
+function rdxCube(){
+ const lv=RDX.lvl(),mob=MOBILE_GPU;
+ if(!RDX.cube){const size=mob?128:256;
+  RDX.cube=new T.WebGLCubeRenderTarget(size,{type:GFX.hdr?T.HalfFloatType:T.UnsignedByteType,format:T.RGBAFormat,generateMipmaps:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
+  RDX.ccam=new T.CubeCamera(.3,3000,RDX.cube);RDX.face=-6}
+ const cam=RDX.ccam;cam.position.set(me.x,(me.model?me.model.position.y:me.y)+.75,me.z);cam.updateMatrixWorld(true);
+ const n=RDX.face<0?6:(mob||lv<2?1:2);if(RDX.face<0)RDX.face=0;
+ const hid=me.model,hv=hid.visible;hid.visible=false;
+ const sp=RDX.sp.copy(sky.position);sky.position.copy(cam.position);
+ const sa=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;
+ try{for(let k=0;k<n;k++){R.setRenderTarget(RDX.cube,RDX.face);_r(sc,cam.children[RDX.face]);RDX.face=(RDX.face+1)%6;
+   if(RDX.face===0){const out=rdxPm().fromCubemap(RDX.cube.texture);if(RDX.envT!==out.texture){RDX.envT=out.texture;rdxApplyCar(me.model)}}}}
+ finally{R.setRenderTarget(null);R.shadowMap.autoUpdate=sa;sky.position.copy(sp);hid.visible=hv}}
+function rdxPlanar(camera){
+ const U_=RDX.U;U_.uRdOn.value=0;
+ const wet=U_.uRdWet.value;
+ if(RDX.lvl()<2||wet<.03)return;
+ R.getDrawingBufferSize(SZ);const k=MOBILE_GPU?.38:.5,w=Math.max(64,(SZ.x*k)|0),h=Math.max(64,(SZ.y*k)|0);
+ if(!RDX.refl)RDX.refl=new T.WebGLRenderTarget(w,h,{type:GFX.hdr?T.HalfFloatType:T.UnsignedByteType,format:T.RGBAFormat,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,generateMipmaps:true});
+ else if(RDX.refl.width!==w||RDX.refl.height!==h)RDX.refl.setSize(w,h);
+ const hgt=(me.model?me.model.position.y:me.y)+.01;
+ RDX.cw.setFromMatrixPosition(camera.matrixWorld);if(RDX.cw.y<hgt+.05)return;
+ RDX.rw.set(RDX.cw.x,hgt,RDX.cw.z);
+ RDX.view.subVectors(RDX.rw,RDX.cw).reflect(RDX.n).negate().add(RDX.rw);
+ RDX.rot.extractRotation(camera.matrixWorld);
+ RDX.la.set(0,0,-1).applyMatrix4(RDX.rot).add(RDX.cw);
+ RDX.tg.subVectors(RDX.rw,RDX.la).reflect(RDX.n).negate().add(RDX.rw);
+ const rc=RDX.rcam;rc.position.copy(RDX.view);rc.up.set(0,1,0).applyMatrix4(RDX.rot).reflect(RDX.n);rc.lookAt(RDX.tg);
+ rc.far=camera.far;rc.near=camera.near;rc.updateMatrixWorld();rc.projectionMatrix.copy(camera.projectionMatrix);
+ U_.uRdMat.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(rc.projectionMatrix).multiply(rc.matrixWorldInverse);
+ /* 路面より下は描かない（斜めのニアクリップ面） */
+ RDX.pl.setFromNormalAndCoplanarPoint(RDX.n,RDX.rw.set(RDX.cw.x,hgt+.04,RDX.cw.z)).applyMatrix4(rc.matrixWorldInverse);
+ RDX.cp.set(RDX.pl.normal.x,RDX.pl.normal.y,RDX.pl.normal.z,RDX.pl.constant);
+ const pm=rc.projectionMatrix.elements;
+ RDX.q.set((Math.sign(RDX.cp.x)+pm[8])/pm[0],(Math.sign(RDX.cp.y)+pm[9])/pm[5],-1,(1+pm[10])/pm[14]);
+ RDX.cp.multiplyScalar(2/RDX.cp.dot(RDX.q));pm[2]=RDX.cp.x;pm[6]=RDX.cp.y;pm[10]=RDX.cp.z+1;pm[14]=RDX.cp.w;
+ rc.projectionMatrixInverse.copy(rc.projectionMatrix).invert();
+ const sp=RDX.sp.copy(sky.position);sky.position.copy(rc.position);
+ const sa=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;
+ U_.uRdRefl.value=RDX.dummy;
+ try{R.setRenderTarget(RDX.refl);R.clear();_r(sc,rc)}finally{R.setRenderTarget(null);R.shadowMap.autoUpdate=sa;sky.position.copy(sp)}
+ U_.uRdRefl.value=RDX.refl.texture;U_.uRdOn.value=1;U_.uRdH.value=hgt}
+RDX.tick=function(camera){
+ const lv=RDX.lvl(),live=me&&me.model&&(state==='race'||state==='count'||state==='grid'||state==='fin');
+ RDX.fr=(RDX.fr||0)+1;if(RDX.fr%60===1)rdxRoadsScan();
+ try{RDX.U.uRdWet.value=GXF.u.uWet.value}catch(e){}
+ if(!lv||!live){RDX.U.uRdOn.value=0;if(RDX.saved.length&&(!lv))rdxApplyCar(null);return}
+ if(RDX.envT&&(me.model!==RDX.model||RDX.fr%30===2))rdxApplyCar(me.model);
+ rdxCube();
+ rdxPlanar(camera)};
+
 R.render=function(scene,camera){
  if(scene!==sc||R.getRenderTarget()!==null)return _r(scene,camera);
+ try{RDX.tick(camera)}catch(e){console.warn('rdx',e);try{RDX.U.uRdOn.value=0}catch(_){}}
   skyU.uT.value=performance.now()/1000;
  if(!GFX.on){if(GFX.envDirty){GFX.envDirty=false;try{capture()}catch(e){console.warn('env',e)}}return _r(scene,camera)}
  try{frame(scene,camera)}catch(e){off(e&&e.message||e);return _r(scene,camera)}};
