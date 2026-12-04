@@ -497,6 +497,203 @@ body.race #tutSkip{top:calc(124px + env(safe-area-inset-top))}
 #opn.o3.lg .opSweep{animation-delay:.4s}
 #opn.o3.lg .opTap{animation-delay:1.5s;bottom:calc(11vh + env(safe-area-inset-bottom))}
 </style></head><body>
+<!-- ===== 起動の流れ（第41段階）: TAP TO START → シネマティック・オープニング → ロード画面 → メニュー =====
+     最初のタップで音を有効にして、そのままメニューBGMをオープニングから流す（ロード中もメニューまで途切れずに続く）。 -->
+<style id="rdIntroCss">
+#rdTap,#rdOp{position:fixed;inset:0;z-index:100005;background:#000;color:#fff;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','Hiragino Sans','Hiragino Kaku Gothic ProN',sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* ---- TAP TO START ---- */
+#rdTap{display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .9s ease}
+#rdTap.out{opacity:0;pointer-events:none}
+#rdTap .bg{position:absolute;inset:-4%;background:url(loading-h3.jpg) center/cover no-repeat;filter:blur(10px) brightness(.32) saturate(.7);opacity:0;animation:rdBgIn 2.4s ease .2s forwards,rdDrift 40s linear infinite alternate}
+@media (orientation:portrait){#rdTap .bg{background-image:url(loading-v3.jpg)}}
+@keyframes rdBgIn{to{opacity:1}}
+@keyframes rdDrift{from{transform:scale(1.04) translateX(-1%)}to{transform:scale(1.12) translateX(1%)}}
+#rdTap .vg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 30%,rgba(0,0,0,.75) 100%)}
+#rdTap .in{position:relative;display:flex;flex-direction:column;align-items:center}
+#rdTap img{width:min(58vw,540px);height:auto;pointer-events:none;opacity:0;animation:rdLogoIn 1.8s cubic-bezier(.2,.7,.2,1) .3s forwards}
+@keyframes rdLogoIn{from{opacity:0;transform:scale(1.03);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+#rdTap .ln{width:0;height:1px;margin:clamp(22px,5vh,40px) 0 clamp(16px,3.4vh,26px);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:rdLn 1.4s cubic-bezier(.2,.7,.2,1) 1s forwards}
+@keyframes rdLn{to{width:min(46vw,380px)}}
+#rdTap .go,#rdTap .wait{font-weight:300;font-size:clamp(11px,1.5vw,14px);letter-spacing:.62em;padding-left:.62em;color:rgba(255,255,255,.85);white-space:nowrap}
+#rdTap .go{animation:rdBreath 2.8s ease-in-out infinite}
+@keyframes rdBreath{0%,100%{opacity:.25}50%{opacity:1}}
+#rdTap .wait{color:rgba(255,255,255,.4);display:flex;flex-direction:column;align-items:center;gap:12px}
+#rdTap .wait u{display:block;width:72px;height:1px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+#rdTap .wait u::after{content:"";position:absolute;top:0;bottom:0;width:30%;left:-30%;background:#fff;animation:rdLoadLn 1.4s ease-in-out infinite}
+@keyframes rdLoadLn{to{left:100%}}
+#rdTap .snd{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-weight:300;font-size:10px;letter-spacing:.3em;color:rgba(255,255,255,.32)}
+#rdTap.rdy .wait{display:none}#rdTap:not(.rdy) .go{display:none}
+/* ---- オープニング ---- */
+#rdOp{display:none;cursor:pointer}#rdOp.on{display:block}
+#rdOp .sh{position:absolute;inset:0;opacity:0;overflow:hidden;transition:opacity 1.3s ease}
+#rdOp .sh.v{opacity:1}
+#rdOp .sh i{position:absolute;inset:-6%;background-size:cover;background-position:center;filter:contrast(1.06) saturate(.88) brightness(.9);will-change:transform;transition:transform 6.4s cubic-bezier(.25,.1,.25,1)}
+#rdOp .grain{position:absolute;inset:-50%;opacity:.07;pointer-events:none;mix-blend-mode:overlay;animation:rdGrain .5s steps(5) infinite}
+@keyframes rdGrain{0%{transform:translate(0,0)}20%{transform:translate(-7%,4%)}40%{transform:translate(5%,-6%)}60%{transform:translate(-3%,8%)}80%{transform:translate(8%,2%)}100%{transform:translate(0,0)}}
+#rdOp .vg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 42%,rgba(0,0,0,.62) 100%),linear-gradient(to top,rgba(0,0,0,.55),rgba(0,0,0,0) 38%)}
+#rdOp .bar{position:absolute;left:0;right:0;height:var(--lb,0px);background:#000;z-index:3;transition:height 1.2s ease}
+#rdOp .bar.t{top:0}#rdOp .bar.b{bottom:0}
+#rdOp .glint{position:absolute;left:-60%;width:60%;height:2px;top:50%;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(150,190,255,.0) 10%,rgba(190,215,255,.85) 50%,rgba(150,190,255,0) 90%,transparent);filter:blur(1px);box-shadow:0 0 18px 4px rgba(120,170,255,.25)}
+#rdOp .glint.go{animation:rdGlint 2.2s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes rdGlint{0%{left:-60%;opacity:0}20%{opacity:.9}100%{left:110%;opacity:0}}
+#rdOp .cap{position:absolute;z-index:4;left:calc(clamp(24px,6vw,96px) + env(safe-area-inset-left));bottom:calc(var(--lb,0px) + clamp(26px,9vh,90px));opacity:0;transform:translateY(8px);transition:opacity 1.1s ease,transform 1.6s cubic-bezier(.2,.7,.2,1)}
+#rdOp .cap.v{opacity:1;transform:none}
+#rdOp .cap .no{display:flex;align-items:center;gap:12px;font-weight:300;font-size:10px;letter-spacing:.42em;color:rgba(255,255,255,.6)}
+#rdOp .cap .no::after{content:"";display:block;width:42px;height:1px;background:rgba(255,255,255,.45)}
+#rdOp .cap .jp{margin-top:14px;font-family:'Hiragino Mincho ProN','Yu Mincho','YuMincho','Noto Serif JP',serif;font-weight:400;font-size:clamp(20px,3vw,36px);letter-spacing:.16em;line-height:1.4;text-shadow:0 2px 24px rgba(0,0,0,.55)}
+#rdOp .cap .en{margin-top:10px;font-weight:300;font-size:clamp(10px,1.1vw,13px);letter-spacing:.5em;color:rgba(255,255,255,.66)}
+#rdOp .fin{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 1.2s ease;background:radial-gradient(ellipse at 50% 48%,#15171c 0,#060608 55%,#000 100%)}
+#rdOp .fin.v{opacity:1}
+#rdOp .lg{position:relative;width:min(70vw,640px);opacity:0;transform:scale(1.05);filter:blur(10px);transition:opacity 2s ease,transform 3.2s cubic-bezier(.16,1,.3,1),filter 1.8s ease}
+#rdOp .fin.v .lg{opacity:1;transform:none;filter:none}
+#rdOp .lg img{display:block;width:100%;height:auto}
+#rdOp .lg .shine{position:absolute;inset:0;-webkit-mask:url(loading-logo.png) center/100% 100% no-repeat;mask:url(loading-logo.png) center/100% 100% no-repeat;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%) no-repeat;background-size:250% 100%;background-position:150% 0;opacity:.9}
+#rdOp .lg .shine.go{transition:background-position 1.8s cubic-bezier(.4,0,.2,1);background-position:-60% 0}
+#rdOp .fl{width:0;height:1px;margin-top:clamp(22px,5vh,42px);background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);transition:width 1.6s cubic-bezier(.2,.7,.2,1)}
+#rdOp .fl.v{width:min(52vw,420px)}
+#rdOp .tg{margin-top:16px;font-weight:300;font-size:clamp(9px,1.1vw,12px);letter-spacing:.6em;padding-left:.6em;color:rgba(255,255,255,.62);opacity:0;transition:opacity 1.4s ease}
+#rdOp .tg.v{opacity:1}
+#rdOp .cont{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-weight:300;font-size:10px;letter-spacing:.5em;color:rgba(255,255,255,.55);opacity:0;transition:opacity 1s}
+#rdOp .cont.v{opacity:1;animation:rdBreath 2.8s ease-in-out infinite}
+#rdOp .skip{position:absolute;z-index:6;right:calc(18px + env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));padding:8px 2px 8px 14px;border:0;background:none;color:rgba(255,255,255,.6);font:300 10px/1 -apple-system,'Helvetica Neue',sans-serif;letter-spacing:.42em;display:flex;align-items:center;gap:10px}
+#rdOp .skip::after{content:"";display:block;width:22px;height:1px;background:rgba(255,255,255,.5)}
+#rdOp.fade{transition:opacity .9s ease;opacity:0}
+/* ---- ロード画面 ---- */
+#ld::after{display:none!important}
+#ld .ldPh{position:absolute;inset:-3%;background-size:cover;background-position:center;filter:contrast(1.04) saturate(.9) brightness(.86);animation:ldZoom 38s linear forwards;z-index:0}
+@keyframes ldZoom{from{transform:scale(1.0)}to{transform:scale(1.1)}}
+#ld .ldShade{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.88) 0,rgba(0,0,0,.55) 26%,rgba(0,0,0,0) 52%),linear-gradient(to bottom,rgba(0,0,0,.5) 0,rgba(0,0,0,0) 22%)}
+#ldlogo{z-index:2!important;animation:none!important;width:clamp(150px,17vw,300px)!important;filter:drop-shadow(0 2px 14px rgba(0,0,0,.5))!important;opacity:0;transition:opacity 1.2s ease}
+#ld.rdOn #ldlogo{opacity:1}
+#ldbox{z-index:2!important;left:calc(clamp(24px,5vw,80px) + env(safe-area-inset-left))!important;right:calc(clamp(24px,5vw,80px) + env(safe-area-inset-right))!important;bottom:calc(clamp(22px,6vh,56px) + env(safe-area-inset-bottom))!important;width:auto!important;transform:none!important;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(24px,6vw,90px);align-items:end;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','Hiragino Sans',sans-serif;opacity:0;transition:opacity 1.2s ease .2s}
+#ld.rdOn #ldbox{opacity:1}
+#ldrow,#ldbar{display:none!important}
+#ldr{grid-column:1/-1}
+#ldTip{max-width:520px}
+#ldTip .h{display:flex;align-items:center;gap:12px;font-weight:300;font-size:10px;letter-spacing:.45em;color:rgba(255,255,255,.55)}
+#ldTip .h::after{content:"";display:block;width:36px;height:1px;background:rgba(255,255,255,.35)}
+#ldTip p{margin:12px 0 0;font-weight:300;font-size:clamp(12px,1.25vw,15px);line-height:1.85;letter-spacing:.06em;color:rgba(255,255,255,.88);min-height:3.7em;transition:opacity .7s ease}
+#ldTip p.o{opacity:0}
+#ldR{text-align:right}
+#ldR .nl{font-weight:300;font-size:10px;letter-spacing:.45em;color:rgba(255,255,255,.55);margin-right:-.45em}
+#ldPc{margin-top:6px;font-weight:200;font-size:clamp(40px,5.4vw,78px);line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:#fff}
+#ldPc small{font-size:.3em;font-weight:300;margin-left:6px;letter-spacing:.1em;color:rgba(255,255,255,.65)}
+#ldt{margin-top:8px!important;font:300 10px/1.6 -apple-system,'Helvetica Neue','Hiragino Sans',sans-serif!important;letter-spacing:.14em!important;color:rgba(255,255,255,.5)!important;text-align:right!important;text-shadow:none!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+#ldLine{grid-column:1/-1;margin-top:clamp(18px,3.4vh,28px);height:1px;background:rgba(255,255,255,.16);position:relative}
+#ldLine u{position:absolute;left:0;top:-.5px;height:2px;width:0;background:linear-gradient(90deg,rgba(255,255,255,.35),#fff);transition:width .6s cubic-bezier(.2,.7,.2,1)}
+#ldLine u::after{content:"";position:absolute;right:-2px;top:-3px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.5) 35%,rgba(255,255,255,0) 70%)}
+@media (orientation:portrait){
+ #ldlogo{width:min(56vw,330px)!important}
+ #ldbox{grid-template-columns:1fr}
+ #ldR{text-align:left;order:-1;margin-bottom:22px}#ldt{text-align:left!important;max-width:86vw}
+ #rdOp .lg{width:min(84vw,520px)}
+}
+</style>
+<div id="rdTap" role="button" aria-label="TAP TO START"><div class="bg"></div><div class="vg"></div>
+ <div class="in"><img src="loading-logo.png" alt="SHINDO GT3 ONLINE RACING GAME second" draggable="false"><div class="ln"></div>
+  <div class="wait">STANDBY<u></u></div>
+  <div class="go">TAP TO START</div></div>
+ <div class="snd">SOUND ON　｜　音が鳴ります</div></div>
+<div id="rdOp">
+ <div class="sh" data-h="loading-h.jpg" data-v="loading-v.jpg"><i></i></div>
+ <div class="sh" data-h="loading-h2.jpg" data-v="loading-v2.jpg"><i></i></div>
+ <div class="sh" data-h="loading-h3.jpg" data-v="loading-v3.jpg"><i></i></div>
+ <div class="glint"></div><div class="vg"></div><div class="grain"></div>
+ <div class="cap"><div class="no">01 / 03</div><div class="jp">夜が明ける前に。</div><div class="en">BEFORE THE DAWN</div></div>
+ <div class="cap"><div class="no">02 / 03</div><div class="jp">路面が、語りかけてくる。</div><div class="en">FEEL THE ROAD</div></div>
+ <div class="cap"><div class="no">03 / 03</div><div class="jp">光の中へ、走り出せ。</div><div class="en">INTO THE LIGHTS</div></div>
+ <div class="bar t"></div><div class="bar b"></div>
+ <div class="fin"><div class="lg"><img src="loading-logo.png" alt="" draggable="false"><div class="shine"></div></div><div class="fl"></div><div class="tg">ONLINE · OPEN WORLD · RACING</div><div class="cont">TAP TO CONTINUE</div></div>
+ <button class="skip">SKIP</button>
+</div>
+<script>
+(function(){
+'use strict';
+var tap=document.getElementById('rdTap'),op=document.getElementById('rdOp'),ready=false,started=false,gateRes,AC=null;
+window.__rdGate=new Promise(function(r){gateRes=r});
+window.__rdBootReady=function(){ready=true;tap.classList.add('rdy')};
+var SV={};try{SV=JSON.parse(localStorage.getItem('kuroapex')||'{}')||{}}catch(e){}
+var bgmOn=SV.bgm!==0,sndOn=SV.snd!==0;
+function unlockAudio(){
+ try{var C=window.AudioContext||window.webkitAudioContext;if(C&&!AC){AC=new C();window.__AC0=AC}if(AC&&AC.resume)AC.resume();
+  if(AC){var b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}}catch(e){}
+ /* メニューBGMをこのタップで再生開始。オープニング→ロード→メニューまで同じ曲が途切れずに流れる */
+ try{if(!window.__MB0){var a=new Audio('menu-bgm.mp3');a.loop=true;a.preload='auto';window.__MB0=a;
+  if(bgmOn){a.volume=0;var p=a.play();if(p&&p.catch)p.catch(function(){});var v0=performance.now(),iv=setInterval(function(){var k=Math.min(1,(performance.now()-v0)/2500);try{a.volume=.24*k}catch(e){}if(k>=1)clearInterval(iv)},50)}
+  else{a.muted=true;var p2=a.play();if(p2&&p2.then)p2.then(function(){a.pause();a.muted=false}).catch(function(){})}}}catch(e){}
+}
+function start(e){if(!ready||started)return;started=true;if(e&&e.preventDefault)e.preventDefault();unlockAudio();tap.classList.add('out');setTimeout(function(){tap.style.display='none'},950);runOpening()}
+tap.addEventListener('touchend',start);tap.addEventListener('click',start);
+document.addEventListener('keydown',function(e){if(!started&&(e.key==='Enter'||e.key===' '))start(e)});
+
+/* ===================== オープニング（写真のシネマティック＋ロゴ） ===================== */
+function runOpening(){
+ op.classList.add('on');
+ var por=innerHeight>innerWidth,shots=[].slice.call(op.querySelectorAll('.sh')),caps=[].slice.call(op.querySelectorAll('.cap')),fin=op.querySelector('.fin'),glint=op.querySelector('.glint');
+ /* フィルムグレイン */
+ try{var gc=document.createElement('canvas');gc.width=gc.height=160;var gx=gc.getContext('2d'),gd=gx.createImageData(160,160);for(var i=0;i<gd.data.length;i+=4){var v=Math.random()*255|0;gd.data[i]=gd.data[i+1]=gd.data[i+2]=v;gd.data[i+3]=255}gx.putImageData(gd,0,0);op.querySelector('.grain').style.background='url('+gc.toDataURL()+')'}catch(e){}
+ /* シネマスコープの黒帯（横画面だけ 2.39:1） */
+ var lb=por?0:Math.max(0,(innerHeight-innerWidth/2.39)/2);op.style.setProperty('--lb',lb+'px');
+ /* カメラの動き: [開始, 終了] の transform */
+ var MOV=[['scale(1.14) translate(1.5%,1%)','scale(1.02) translate(-1%,0)'],['scale(1.0) translate(0,0)','scale(1.12) translate(-1.5%,1.2%)'],['scale(1.1) translate(2.5%,0)','scale(1.1) translate(-2.5%,0)']];
+ shots.forEach(function(s,k){var im=s.querySelector('i');im.style.backgroundImage='url('+(por?s.dataset.v:s.dataset.h)+')';im.style.transition='none';im.style.transform=MOV[k][0]});
+ /* ---- 音（控えめな効果音だけ。曲はメニューBGM） ---- */
+ var out=null,nb=null;
+ try{if(AC&&sndOn){out=AC.createGain();out.gain.value=.9;var cp=AC.createDynamicsCompressor();cp.connect(AC.destination);out.connect(cp);nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);var d=nb.getChannelData(0),l=0;for(var j=0;j<d.length;j++){l=l*.6+(Math.random()*2-1)*.4;d[j]=l}}}catch(e){out=null}
+ function whoosh(dur,f0,f1,v){if(!out)return;var t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb;s.loop=true;f.type='bandpass';f.Q.value=.7;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+dur+.05)}
+ function hit(){if(!out)return;var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(38,t+1.6);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+2.2);o.connect(g);g.connect(out);o.start(t);o.stop(t+2.3);
+  var o2=AC.createOscillator(),g2=AC.createGain();o2.type='sine';o2.frequency.value=1760;g2.gain.setValueAtTime(.0001,t+.05);g2.gain.exponentialRampToValueAtTime(.035,t+.12);g2.gain.exponentialRampToValueAtTime(.0001,t+2.6);o2.connect(g2);g2.connect(out);o2.start(t);o2.stop(t+2.7)}
+ /* ---- タイムライン ---- */
+ var TL=[],timers=[],ended=false,atLogo=false,canCont=false;
+ function at(sec,fn){timers.push(setTimeout(fn,sec*1000))}
+ function showShot(k){var s=shots[k],im=s.querySelector('i');s.classList.add('v');void im.offsetWidth;im.style.transition='transform 6.6s cubic-bezier(.3,.1,.3,1)';im.style.transform=MOV[k][1]}
+ var ST=[.35,4.25,8.15];
+ ST.forEach(function(s0,k){
+  at(s0,function(){showShot(k);whoosh(1.6,k===2?2400:600,k===2?380:1800,.05);if(k===2){glint.classList.add('go')}});
+  at(s0+1.0,function(){caps[k].classList.add('v')});
+  at(s0+3.5,function(){caps[k].classList.remove('v')});
+  if(k>0)at(s0+1.4,function(){shots[k-1].classList.remove('v')});
+ });
+ at(11.9,function(){shots[2].classList.remove('v');whoosh(1.4,300,3200,.07)});
+ at(12.9,logo);
+ function logo(){if(atLogo)return;atLogo=true;timers.forEach(clearTimeout);timers=[];caps.forEach(function(c){c.classList.remove('v')});
+  op.style.setProperty('--lb','0px');fin.classList.add('v');hit();
+  at(1.3,function(){fin.querySelector('.shine').classList.add('go')});
+  at(1.1,function(){fin.querySelector('.fl').classList.add('v')});
+  at(1.7,function(){fin.querySelector('.tg').classList.add('v')});
+  at(2.6,function(){canCont=true;fin.querySelector('.cont').classList.add('v')});
+  at(5.4,end)}
+ function end(){if(ended)return;ended=true;timers.forEach(clearTimeout);
+  /* 曲の音量をメニュー用に下げる */
+  try{var a=window.__MB0;if(a&&bgmOn){var v0=a.volume,t0=performance.now(),iv=setInterval(function(){var k=Math.min(1,(performance.now()-t0)/1500);try{a.volume=v0+(.16-v0)*k}catch(e){}if(k>=1)clearInterval(iv)},50)}}catch(e){}
+  op.classList.add('fade');setTimeout(function(){op.style.display='none'},950);
+  var ld=document.getElementById('ld');if(ld){buildLd();setTimeout(function(){ld.classList.add('rdOn')},250)}
+  gateRes()}
+ op.querySelector('.skip').addEventListener('click',function(e){e.stopPropagation();end()});
+ op.addEventListener('click',function(){if(!atLogo)logo();else if(canCont)end()});
+}
+
+/* ===================== ロード画面 ===================== */
+var TIPS=['雨の日は路面が濡れて、タイヤのグリップが落ちる。いつもより早めのブレーキを。','REFLECTION を HIGH にすると、車体や濡れた路面に景色が映り込む。','ハンドルは押している間だけ切れて、離すとまっすぐに戻る。','サイドブレーキでリアを流せば、ドリフトでコーナーを抜けられる。','動きが重いときは、SETTINGS で REFLECTION を MID か OFF に。','BACK ボタンで後ろを確認。追い上げてくる相手を見逃さないように。'];
+var built=false;
+function buildLd(){var ld=document.getElementById('ld'),box=document.getElementById('ldbox');if(!ld||!box||built)return;built=true;
+ var ph=document.createElement('div');ph.className='ldPh';var bi=getComputedStyle(ld).backgroundImage;ph.style.backgroundImage=bi&&bi!=='none'?bi:'url('+(innerHeight>innerWidth?'loading-v.jpg':'loading-h.jpg')+')';ld.style.background='#000';
+ var sh=document.createElement('div');sh.className='ldShade';ld.insertBefore(sh,ld.firstChild);ld.insertBefore(ph,ld.firstChild);
+ var tip=document.createElement('div');tip.id='ldTip';tip.innerHTML='<div class="h">TIPS</div><p></p>';
+ var r=document.createElement('div');r.id='ldR';r.innerHTML='<div class="nl">NOW LOADING</div><div id="ldPc">0<small>%</small></div>';
+ var ldt=document.getElementById('ldt');if(ldt)r.appendChild(ldt);
+ var line=document.createElement('div');line.id='ldLine';line.innerHTML='<u></u>';
+ box.insertBefore(line,box.firstChild);box.insertBefore(r,box.firstChild);box.insertBefore(tip,box.firstChild);
+ var p=tip.querySelector('p'),ti=Math.floor(Math.random()*TIPS.length);p.textContent=TIPS[ti];
+ setInterval(function(){p.classList.add('o');setTimeout(function(){ti++;p.textContent=TIPS[ti%TIPS.length];p.classList.remove('o')},700)},6500);
+ if(lastP)window.__ldHook(lastP)}
+var lastP=0;
+window.__ldHook=function(pc){lastP=pc;if(!built)return;var f=Math.max(0,Math.min(100,pc));
+ var u=document.querySelector('#ldLine u'),n=document.getElementById('ldPc');if(u)u.style.width=f+'%';if(n)n.innerHTML=Math.floor(f)+'<small>%</small>'};
+})();
+</script>
+
+
 <canvas id="c"></canvas><canvas id="fx"></canvas>
 <div id="fps">0 FPS</div>
 <div id="hud"><div id="vig"></div><div id="csign"><canvas id="csc2" width="240" height="240"></canvas><canvas id="csc" width="240" height="240"></canvas><div id="cst"></div><div id="onw">⚠ 対向車注意！</div></div>
@@ -639,23 +836,25 @@ addEventListener('error',ev=>showErr(ev.error||ev.message));
 addEventListener('unhandledrejection',ev=>showErr(ev.reason));
 const CDN=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js','https://unpkg.com/three@0.128.0/build/three.min.js'];
 let pct=0,phase='dl';
-const setP=(p,t)=>{pct=Math.max(pct,Math.min(100,p));$('ldn').innerHTML=Math.floor(pct)+'<small>%</small>';$('ldb').style.width=pct+'%';if(t)$('ldt').textContent=t};
+const setP=(p,t)=>{pct=Math.max(pct,Math.min(100,p));$('ldn').innerHTML=Math.floor(pct)+'<small>%</small>';$('ldb').style.width=pct+'%';if(t)$('ldt').textContent=t;try{window.__ldHook&&window.__ldHook(pct,t)}catch(e){}};
 const stage=async(p,t)=>{setP(p,t);await new Promise(r=>setTimeout(r,30))};
 $('ldr').onclick=()=>location.reload();
 const sim=setInterval(()=>{if(phase==='dl')setP(Math.min(pct+.5,44))},200);
-setTimeout(()=>{if($('ld').style.display!=='none'){$('ldt').textContent+='\n時間がかかっています。通信環境を確認し、続く場合は再読み込みしてください。';$('ldr').style.display='block'}},25000);
+window.__rdSlow=()=>setTimeout(()=>{if($('ld').style.display!=='none'){$('ldt').textContent+='\n時間がかかっています。通信環境を確認し、続く場合は再読み込みしてください。';$('ldr').style.display='block'}},25000);
 function loadScript(u,ms){return new Promise((res,rej)=>{const s=document.createElement('script'),t=setTimeout(()=>{s.remove();rej(new Error('timeout'))},ms);s.src=u;s.onload=()=>{clearTimeout(t);res()};s.onerror=()=>{clearTimeout(t);rej(new Error('blocked'))};document.head.appendChild(s)})}
 async function prefetch(u){try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),12000),r=await fetch(u,{signal:ac.signal});
  if(!r.body){await r.arrayBuffer();clearTimeout(t);return}
  const tot=+r.headers.get('content-length')||620000,rd=r.body.getReader();let n=0;
  for(;;){const o=await rd.read();if(o.done)break;n+=o.value.length;setP(Math.min(45,n/tot*45))}clearTimeout(t)}catch(e){}}
-async function boot(){let ok=!!window.THREE;
+async function boot(){try{window.__rdBootReady&&window.__rdBootReady()}catch(e){}let ok=!!window.THREE;
  for(let i=0;i<CDN.length&&!ok;i++){setP(pct,'Three.js を取得中 ('+(i+1)+'/'+CDN.length+')');await prefetch(CDN[i]);
   try{await loadScript(CDN[i],20000);ok=!!window.THREE}catch(e){console.warn('CDN failed',CDN[i],e)}}
  phase='built';clearInterval(sim);
  if(!ok){$('ldt').textContent='Three.js を読み込めませんでした。オンラインで再読み込みしてください。';$('ldr').style.display='block';return showErr('Three.js を読み込めませんでした')}
+ /* TAP TO START → オープニングが終わってから重い読み込みを始める(オープニングがカクつかないように) */
+ try{await (window.__rdGate||Promise.resolve())}catch(e){}try{window.__rdSlow&&window.__rdSlow()}catch(e){}
  setP(48,'描画エンジンを起動中');
- try{await main();setP(100,'READY');$('ld').style.opacity=0;try{window.__opnShow&&window.__opnShow()}catch(_){}setTimeout(()=>{$('ld').style.display='none'},450)}catch(e){$('ld').style.display='none';showErr(e)}}
+ try{await main();setP(100,'READY');$('ld').style.opacity=0;setTimeout(()=>{$('ld').style.display='none'},450)}catch(e){$('ld').style.display='none';showErr(e)}}
 boot();
 
 async function main(){
@@ -708,7 +907,7 @@ const ground=new T.Mesh(new T.PlaneGeometry(7000,7000).rotateX(-PI/2),new T.Mesh
 /* ===== GT3-GFX: 樹木キット(杉・広葉樹・紅葉・松・草・岩) ===== */
 const GTQ={scale:1,lod:1,acc:0,n:0,good:0,min:.5};
 const GTU={uTime:{value:0},uSnow:{value:0},uWet:{value:0},uWind:{value:1}};
-const GTL={uNight:{value:0},uWet:{value:0},grp:null};
+const GTL={uNight:{value:0},uWet:{value:0},grp:null,pts:[]};
 const GTS={x:40,y:70,z:25};
 function gtRng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 const gtH3=(x,y,z)=>{let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul(z|0,2147483647);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
@@ -926,7 +1125,7 @@ function gtRoadTex(c1,hw,yel){const S_=512,cv=document.createElement('canvas');c
  x.fillStyle=c1?'#3c3d41':'#3a3a3d';x.fillRect(0,0,S_,S_);
  for(let i=0;i<90;i++){const a=.04+r()*.07;x.fillStyle=r()<.35?`rgba(255,255,255,${a*.5})`:`rgba(0,0,0,${a})`;x.beginPath();x.ellipse(r()*S_,r()*S_,30+r()*110,14+r()*60,r()*3,0,6.283);x.fill()}
  for(let i=0;i<28000;i++){const g=(48+r()*72)|0;x.fillStyle=`rgba(${g},${g},${g+3},${.35+r()*.4})`;const s=r()<.12?2:1;x.fillRect(r()*S_,r()*S_,s,s)}
- for(let i=0;i<1000;i++){const g=(125+r()*90)|0;x.fillStyle=`rgba(${g},${g-4},${g-10},${.3+r()*.4})`;x.fillRect(r()*S_,r()*S_,2,2)}
+ for(let i=0;i<1400;i++){const g=(95+r()*60)|0;x.fillStyle=`rgba(${g},${g-3},${g-8},${.1+r()*.16})`;x.fillRect(r()*S_,r()*S_,1,1)}
  const lw=S_/nl;for(let l=0;l<nl;l++){const c=(l+.5)*lw;
   x.fillStyle=`rgba(255,255,255,.035)`;x.fillRect(c-lw*.12,0,lw*.24,S_);
   for(const sd of[-1,1]){const tx=c+sd*lw*.22,wd=lw*.13,g=x.createLinearGradient(tx-wd,0,tx+wd,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(8,8,10,.32)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(tx-wd,0,wd*2,S_)}
@@ -952,15 +1151,15 @@ function gtRoadMaps(c1,hw,yel){const nl=gtLanes(c1,hw),r=gtRng(777),S_=256,cv=do
  for(let l=0;l<nl;l++)for(const sd of[-1,1]){const tx=(l+.5)*lw+sd*lw*.22,wd=lw*.13,g=x.createLinearGradient(tx-wd,0,tx+wd,0);g.addColorStop(0,'rgba(190,190,190,0)');g.addColorStop(.5,'rgba(190,190,190,.85)');g.addColorStop(1,'rgba(190,190,190,0)');x.fillStyle=g;x.fillRect(tx-wd,0,wd*2,S_)}
  for(let i=0;i<7;i++){x.fillStyle=`rgba(170,170,170,${.3+r()*.3})`;x.fillRect(r()*S_,r()*S_,20+r()*40,20+r()*40)}
  for(let i=0;i<3000;i++){const g=(205+r()*50)|0;x.fillStyle=`rgb(${g},${g},${g})`;x.fillRect(r()*S_,r()*S_,1,1)}
- const rm=new T.CanvasTexture(cv);rm.wrapS=T.ClampToEdgeWrapping;rm.wrapT=T.RepeatWrapping;
+ const rm=new T.CanvasTexture(cv);rm.wrapS=T.ClampToEdgeWrapping;rm.wrapT=T.RepeatWrapping;rm.anisotropy=ANI(8);
  if(S.q===0)return{roughnessMap:rm};
  const N=256,h=new Float32Array(N*N),r2=gtRng(99);for(let i=0;i<N*N;i++)h[i]=r2();
  for(let k=0;k<420;k++){const cx=r2()*N,cy=r2()*N,rr=1+r2()*2.2,a=.5+r2()*.8;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const d=Math.hypot(dx,dy);if(d<rr){const px=((cx+dx)|0)&(N-1),py=((cy+dy)|0)&(N-1);h[py*N+px]+=a*(1-d/rr)}}}
  const c2=document.createElement('canvas');c2.width=c2.height=N;const x2=c2.getContext('2d'),im=x2.createImageData(N,N);
  for(let y=0;y<N;y++)for(let xx=0;xx<N;xx++){const g=(a,b)=>h[(((y+b)&(N-1))*N)+((xx+a)&(N-1))],dx=(g(1,-1)+2*g(1,0)+g(1,1)-g(-1,-1)-2*g(-1,0)-g(-1,1))*.35,dy=(g(-1,1)+2*g(0,1)+g(1,1)-g(-1,-1)-2*g(0,-1)-g(1,-1))*.35,l=Math.hypot(dx,dy,1),o=(y*N+xx)*4;im.data[o]=(-dx/l*.5+.5)*255;im.data[o+1]=(dy/l*.5+.5)*255;im.data[o+2]=(1/l*.5+.5)*255;im.data[o+3]=255}
- x2.putImageData(im,0,0);const nm=new T.CanvasTexture(c2);nm.wrapS=T.ClampToEdgeWrapping;nm.wrapT=T.RepeatWrapping;nm.repeat.set(1,4);nm.anisotropy=ANI(4);
+ x2.putImageData(im,0,0);const nm=new T.CanvasTexture(c2);nm.wrapS=T.RepeatWrapping;nm.wrapT=T.RepeatWrapping;nm.repeat.set(5,20);nm.anisotropy=ANI(16);
  /* 法線マップは細かい粒感用に縦方向4回繰り返し */
- return{roughnessMap:rm,normalMap:nm,normalScale:new T.Vector2(.4,.4)}}
+ return{roughnessMap:rm,normalMap:nm,normalScale:new T.Vector2(.13,.13)}}
 /* 草地: 草の葉・クローバー・乾いた土の斑を描いた256pxタイル */
 function gtGrassTex(){const S_=256,cv=document.createElement('canvas');cv.width=cv.height=S_;const x=cv.getContext('2d'),r=gtRng(31337);
  x.fillStyle='#3f6a32';x.fillRect(0,0,S_,S_);
@@ -3486,15 +3685,15 @@ function gtLampMk(flat,col){
 function gtLampFx(){
  try{if(GTL.grp&&GTL.grp.parent)GTL.grp.parent.remove(GTL.grp)}catch(e){}GTL.grp=null;
  if(!TG)return;TG.updateMatrixWorld(true);
- const src=[];TG.traverse(o=>{if(o.isInstancedMesh&&o.material&&o.material.isMeshBasicMaterial&&o.count>0){const ty=GTL_TY[o.material.color.getHex()];if(ty)src.push([o,ty])}});
+ GTL.pts=[];const src=[];TG.traverse(o=>{if(o.isInstancedMesh&&o.material&&o.material.isMeshBasicMaterial&&o.count>0){const ty=GTL_TY[o.material.color.getHex()];if(ty)src.push([o,ty])}});
  if(!src.length)return;
  const g=new T.Group(),M=new T.Matrix4(),W=new T.Matrix4(),V=new T.Vector3(),Q=new T.Quaternion(),S1=new T.Vector3();
  const quad=new T.PlaneGeometry(1,1),flat=new T.PlaneGeometry(1,1).rotateX(-PI/2);
  for(const [o,ty] of src){const n=o.count,ib=new T.InstancedMesh(quad,gtLampMk(0,ty.c),n),ifl=new T.InstancedMesh(flat,gtLampMk(1,ty.c),n);
-  for(let k=0;k<n;k++){o.getMatrixAt(k,M);W.multiplyMatrices(o.matrixWorld,M);V.setFromMatrixPosition(W);
+  for(let k=0;k<n;k++){o.getMatrixAt(k,M);W.multiplyMatrices(o.matrixWorld,M);V.setFromMatrixPosition(W);GTL.pts.push(V.x,V.y,V.z,ty.p,ty.c[0],ty.c[1],ty.c[2]);
    M.compose(V,Q.identity(),S1.set(ty.r,ty.r,ty.r));ib.setMatrixAt(k,M);
    M.compose(V.set(V.x,V.y-ty.h+.07,V.z),Q.identity(),S1.set(ty.p,1,ty.p));ifl.setMatrixAt(k,M)}
-  ib.instanceMatrix.needsUpdate=ifl.instanceMatrix.needsUpdate=true;ib.frustumCulled=ifl.frustumCulled=false;ib.renderOrder=ifl.renderOrder=5;g.add(ifl,ib)}
+  ib.instanceMatrix.needsUpdate=ifl.instanceMatrix.needsUpdate=true;ib.frustumCulled=ifl.frustumCulled=false;ib.renderOrder=ifl.renderOrder=5;g.add(ib)}
  g.visible=GTL.uNight.value>0;GTL.grp=g;TG.add(g)}
 function gtLampSet(t,w){if(GTL.uK)GTL.uK.value=OW?.22:1;GTL.uNight.value=t==='night'?1:t==='dusk'?.45:0;GTL.uWet.value=w==='rain'?1:0;if(GTL.grp)GTL.grp.visible=GTL.uNight.value>0}
 function trimStaticEnvironment(){
@@ -6524,7 +6723,7 @@ function stApply(m,a,b,c){const B=m&&m.userData&&m.userData.stB;if(!B)return;con
  m.children.forEach(o=>{if(B.ws.has(o))return;let s0=o.userData.st0;if(!s0)s0=o.userData.st0={x:o.position.x,y:o.position.y,q:o.quaternion.clone()};const dx=s0.x-xm,dy=s0.y;o.position.x=xm+dx*co-dy*si;o.position.y=dx*si+dy*co+rm;if(th)o.quaternion.copy(qp).multiply(s0.q);else o.quaternion.copy(s0.q)});
  const ck=m.userData.ck;if(ck&&Array.isArray(ck.cp)){if(!ck.st0)ck.st0=[ck.cp[0],ck.cp[1]];const dx=ck.st0[0]-xm,dy=ck.st0[1];ck.cp[0]=xm+dx*co-dy*si;ck.cp[1]=dx*si+dy*co+rm}
  B.W.forEach(([o,sg,z0,fr])=>{o.rotation.x=sg*(fr?cf:cr);o.position.z=z0+sg*(fr?of:orr)});B.cur=rm}
-function carModel(col,ty,spid,pps){let _m;const lbI=lbRe(ty,pps);if(lbI!=null){ty=lbI;pps=Object.assign({},pps,{bk:0})}try{_m=carModel0(col,ty,spid,pps)}catch(e){console.warn('carModel fallback',e);_m=carModel0(col,ty===21?0:21,spid,pps)}try{carStance(_m,ty,pps)}catch(e){console.warn('stance',e)}try{if(pps)carPaint(_m,col,pps)}catch(e){console.warn('paint',e)}carSolid(_m);if(!PLB){try{carLite(_m,ty)}catch(e){console.warn('carLite',e)}}if(lbI!=null)_m.userData.lbI=lbI;try{gxPaintAll(_m)}catch(e){console.warn('gxPaint',e)}return _m}
+function carModel(col,ty,spid,pps){let _m;const lbI=lbRe(ty,pps);if(lbI!=null){ty=lbI;pps=Object.assign({},pps,{bk:0})}try{_m=carModel0(col,ty,spid,pps)}catch(e){console.warn('carModel fallback',e);_m=carModel0(col,ty===21?0:21,spid,pps)}try{carStance(_m,ty,pps)}catch(e){console.warn('stance',e)}try{if(pps)carPaint(_m,col,pps)}catch(e){console.warn('paint',e)}carSolid(_m);if(!PLB){try{carLite(_m,ty)}catch(e){console.warn('carLite',e)}}if(lbI!=null)_m.userData.lbI=lbI;try{gxPaintAll(_m)}catch(e){console.warn('gxPaint',e)}try{_m.traverse(o=>{if(o.isMesh&&o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(rdxPaint)})}catch(e){}return _m}
 /* ===== GFX3: 車の塗装 =====
    メタリックの粒(近くで見るとキラキラ)をクリアコートの下に、雨の日は車体の上に水滴(クリアコートの面を凸凹にして光を拾う)。
    シェーダーが端末で使えなかったときは自動で元の塗装に戻す */
@@ -11529,7 +11728,7 @@ function aiCtl(c,dt){const p=c.pers,i=c.in,v=Math.max(c.vf,0);
    for(let k=1;k<=16;k++){const at=Math.floor((.05*k+(c?.008:0))*sr);if(at<len)d[at]+=Math.pow(.8,k)*1.8*(k%2?1:-1)}}
   const cv=ac.createConvolver();cv.buffer=ir;const inn=ac.createGain(),wet=ac.createGain();wet.gain.value=0;inn.connect(cv);cv.connect(wet);wet.connect(ac.destination);return{in:inn,wet,cv}}
 let A=null;
-function initAudio(){if(A)return;try{const ac=new(window.AudioContext||window.webkitAudioContext)();A={ac,dip:0};const mg=ac.createGain();mg.gain.value=S.snd?.5:0;const lpM=ac.createBiquadFilter();lpM.type='lowpass';lpM.frequency.value=22000;lpM.Q.value=.5;mg.connect(lpM);lpM.connect(ac.destination);A.lp=lpM;A.mg=mg;try{A.rv=mkRev(ac);lpM.connect(A.rv.in)}catch(e){}
+function initAudio(){if(A)return;try{const ac=window.__AC0||new(window.AudioContext||window.webkitAudioContext)();A={ac,dip:0};const mg=ac.createGain();mg.gain.value=S.snd?.5:0;const lpM=ac.createBiquadFilter();lpM.type='lowpass';lpM.frequency.value=22000;lpM.Q.value=.5;mg.connect(lpM);lpM.connect(ac.destination);A.lp=lpM;A.mg=mg;try{A.rv=mkRev(ac);lpM.connect(A.rv.in)}catch(e){}
  const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;A.nb=nb;{const bg=ac.createGain();bg.gain.value=S.snd?.5:0;bg.connect(ac.destination);A.bg=bg}{/* 録音(サンプル)のエンジン音も、車内視点ではこもらせる */const eb=ac.createGain();eb.gain.value=S.snd?.5:0;const lpE=ac.createBiquadFilter();lpE.type='lowpass';lpE.frequency.value=22000;lpE.Q.value=.5;eb.connect(lpE);lpE.connect(ac.destination);if(A.rv)lpE.connect(A.rv.in);A.eb=eb;A.lpE=lpE}gtSmpLoad(ac,SMPB64,b=>{A.smp=b},60);gtSmpLoad(ac,SMP2B64,b=>{A.smp2=b},150);gtSmpLoad(ac,SMP3B64,b=>{A.smp3=b},240);gtSmpLoad(ac,SMP4B64,b=>{A.smp4=b},330);gtSmpLoad(ac,SMP5B64,b=>{A.smp5=b},420);gtSmpLoad(ac,SMP6B64,b=>{A.smp6=b},510);gtSmpLoad(ac,SMP7B64,b=>{A.smp7=b},600);gtSmpLoad(ac,SMP8B64,b=>{A.smp8=b},690);gtSmpLoad(ac,SMP9B64,b=>{A.smp9=b},780);
  const nz=(type,fr,q)=>{const s=ac.createBufferSource();s.buffer=nb;s.loop=true;const b=ac.createBiquadFilter();b.type=type;b.frequency.value=fr;b.Q.value=q;const gg=ac.createGain();gg.gain.value=0;s.connect(b);b.connect(gg);gg.connect(mg);s.start();return{g:gg,f:b}};
  A.skid=nz('bandpass',1800,3);try{A.sq=sqInit(ac,mg)}catch(e){console.warn('sq',e)}A.wind=nz('lowpass',500,.5);A.scream=nz('bandpass',2600,9);
@@ -12462,7 +12661,7 @@ const MBS=['menu-bgm.mp3'],MBV=.16,MBL=['menu','modesel','carsel','crs','lps','g
 let MB=null,MBi=0,MBid='menu',MBdead=false;
 function bgmUpd(id){if(id!=null)MBid=id;const on=MBL.includes(MBid)&&S.bgm!==0&&!document.hidden&&!MBdead;
  if(!on){if(MB&&!MB.paused)MB.pause();return}
- if(!MB){MB=new Audio();MB.loop=true;MB.volume=MBV;MB.preload='auto';MB.onerror=()=>{MBi++;if(MBi<MBS.length){MB.src=MBS[MBi];bgmUpd()}else MBdead=true};MB.src=MBS[0]}
+ if(!MB){const pr0=window.__MB0;MB=pr0||new Audio();MB.loop=true;MB.volume=MBV;MB.muted=false;MB.preload='auto';MB.onerror=()=>{MBi++;if(MBi<MBS.length){MB.src=MBS[MBi];bgmUpd()}else MBdead=true};if(!pr0)MB.src=MBS[0]}
  const pr=MB.play();if(pr&&pr.catch)pr.catch(()=>{})}
 ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,()=>bgmUpd(),{passive:true}));
 document.addEventListener('visibilitychange',()=>bgmUpd());
@@ -17844,7 +18043,7 @@ void main(){
   c+=fl*fv*1.5;
  }
  float G=uGlare*vis;
- c=c*(1.-.12*G)+uSC*.16*G;
+ c=c*(1.-.1*G)+uSC*.1*G;
  c*=uTint;
  vec3 o=aces(c);
  /* 色づくり: 暗部を少し持ち上げ、明部の色味を整え、コントラストを足す(時間帯・天気ごと) */
@@ -18039,17 +18238,48 @@ function rdxGlass(m){
  if(!m||m.userData.rdxG||!m.transparent||m.opacity>.75||!m.isMeshStandardMaterial)return;m.userData.rdxG=1;
  const prev=m.onBeforeCompile,pk=m.customProgramCacheKey?m.customProgramCacheKey():'';
  m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);sh.fragmentShader=sh.fragmentShader.replace(RDX_OUT,'diffuseColor.a=mix(diffuseColor.a,1.,pow(1.-abs(dot(normal,normalize(vViewPosition))),5.)*.9);\n'+RDX_OUT)};
- m.customProgramCacheKey=()=>pk+'|rdxG';m.envMapIntensity=Math.max(m.envMapIntensity||1,1.6);m.needsUpdate=true}
+ m.customProgramCacheKey=()=>pk+'|rdxG';m.envMapIntensity=Math.max(m.envMapIntensity||1,2.4);m.opacity=Math.max(m.opacity,.5);if(m.color){const hsl={};m.color.getHSL(hsl);m.color.setHSL(hsl.h,hsl.s*.6,Math.min(hsl.l,.06))}m.roughness=Math.min(m.roughness,.03);m.needsUpdate=true}
+/* 街灯の光（第43段階）: 近い街灯12本を、路面と車の塗装のシェーダーで実際の光として計算する。
+   光は真下が一番明るく距離の2乗で弱まり、アスファルトのつやで光がカメラ側へ縦長に伸びる(実際の夜の道路の見え方) */
+RDX.LN=12;RDX.LU={uLmP:{value:[]},uLmC:{value:[]},uLmN:{value:0},uLmK:{value:3.5}};for(let i=0;i<RDX.LN;i++){RDX.LU.uLmP.value.push(new T.Vector4());RDX.LU.uLmC.value.push(new T.Vector4())}
+const RDX_LMP=`uniform vec4 uLmP[12];uniform vec4 uLmC[12];uniform float uLmN,uLmK;
+vec3 rdLamps(vec3 P,vec3 N,vec3 V,vec3 alb,float rough,float spK){vec3 acc=vec3(0.);float NoV=max(dot(N,V),1e-3);float a=rough*rough,a2=a*a;
+ for(int i=0;i<12;i++){if(float(i)>=uLmN)break;
+  vec3 Lv=uLmP[i].xyz-P;float d2=dot(Lv,Lv);float d=sqrt(d2);vec3 L=Lv/max(d,1e-3);
+  float win=clamp(1.-pow(d/uLmC[i].w,4.),0.,1.);win*=win;
+  float cone=smoothstep(-.05,.5,L.y);
+  float att=uLmP[i].w*win*cone/(d2+2.);if(att<1e-4)continue;
+  float NoL=max(dot(N,L),0.);vec3 H=normalize(L+V);float NoH=max(dot(N,H),0.);
+  float dd=NoH*NoH*(a2-1.)+1.;float D=a2/(3.14159*dd*dd);
+  float Vis=.5/(NoL*sqrt(NoV*NoV*(1.-a2)+a2)+NoV*sqrt(NoL*NoL*(1.-a2)+a2)+1e-4);
+  float F=.04+.96*pow(1.-max(dot(V,H),0.),5.);
+  acc+=uLmC[i].rgb*att*NoL*(alb*.3183+D*Vis*F*spK);}
+ return acc*uLmK;}`;
+RDX.lampT=0;RDX.lampSel=function(camera){const U_=RDX.LU,P=GTL.pts,nt=GTL.uNight.value;
+ if(!P||!P.length||nt<=0){U_.uLmN.value=0;return}
+ if((RDX.fr%4)!==0&&U_.uLmN.value>0)return;
+ RDX.cw.setFromMatrixPosition(camera.matrixWorld);const cx=RDX.cw.x,cy=RDX.cw.y,cz=RDX.cw.z,n=P.length/7,best=RDX._lb||(RDX._lb=[]);best.length=0;
+ for(let k=0;k<n;k++){const o=k*7,dx=P[o]-cx,dy=P[o+1]-cy,dz=P[o+2]-cz,d=dx*dx+dy*dy+dz*dz;if(d>40000)continue;
+  if(best.length<RDX.LN+1){best.push([d,o]);if(best.length===RDX.LN+1)best.sort((a,b)=>a[0]-b[0])}
+  else if(d<best[RDX.LN][0]){best[RDX.LN]=[d,o];for(let j=RDX.LN;j>0&&best[j][0]<best[j-1][0];j--){const t=best[j];best[j]=best[j-1];best[j-1]=t}}}
+ if(best.length<=RDX.LN)best.sort((a,b)=>a[0]-b[0]);
+ const far=best.length>RDX.LN?Math.sqrt(best[RDX.LN][0]):200,m=Math.min(RDX.LN,best.length);
+ for(let i=0;i<m;i++){const o=best[i][1],p=P[o+3],dc=Math.sqrt(best[i][0]),fd=Math.min(1,Math.max(0,(far-dc)/(far*.25+1)));
+  U_.uLmP.value[i].set(P[o],P[o+1],P[o+2],p*p*.55*nt*fd);U_.uLmC.value[i].set(P[o+4],P[o+5],P[o+6],p*2.7)}
+ U_.uLmN.value=m};
 /* 路面：濡れたときに平面反射を合成（水たまりは鏡、それ以外はにじむ） */
 function rdxRoad(m){
  if(!m||RDX.roads.has(m)||!m.isMeshStandardMaterial)return;RDX.roads.add(m);
  const prev=m.onBeforeCompile,pk=m.customProgramCacheKey?m.customProgramCacheKey():'';
- m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);Object.assign(sh.uniforms,RDX.U);
+ m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);Object.assign(sh.uniforms,RDX.U,RDX.LU);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRdW;').replace('#include <project_vertex>','#include <project_vertex>\nvRdW=(modelMatrix*vec4(transformed,1.)).xyz;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRdW;uniform sampler2D uRdRefl;uniform mat4 uRdMat;uniform float uRdOn,uRdH,uRdWet;float rdPud=0.;\nfloat rdH1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat rdN1(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rdH1(i),rdH1(i+vec2(1,0)),f.x),mix(rdH1(i+vec2(0,1)),rdH1(i+vec2(1,1)),f.x),f.y);}')
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRdW;uniform sampler2D uRdRefl;uniform mat4 uRdMat;uniform float uRdOn,uRdH,uRdWet;float rdPud=0.;\nfloat rdH1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat rdN1(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rdH1(i),rdH1(i+vec2(1,0)),f.x),mix(rdH1(i+vec2(0,1)),rdH1(i+vec2(1,1)),f.x),f.y);}\n'+RDX_LMP)
+   /* 路面の質感: 近くは細かい粒、遠くは大きな色むら(タイルの繰り返しを消す) */
+   .replace('#include <map_fragment>','#include <map_fragment>\n{float vdA=length(vViewPosition);float gA=rdN1(vRdW.xz*31.)*.55+rdN1(vRdW.xz*73.)*.45;diffuseColor.rgb*=1.+(gA-.5)*.2*(1.-smoothstep(3.,16.,vdA));float mA=rdN1(vRdW.xz*.035)*.55+rdN1(vRdW.xz*.11)*.3+rdN1(vRdW.xz*.43)*.15;diffuseColor.rgb*=mix(.84,1.1,mA);}')
    /* 濡れた路面: 水が細かい凹凸を埋めて表面がなめらかになる(キラキラした波模様にならない)。暗く、つやが出る */
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(uRdWet>.01){rdPud=smoothstep(.5,.7,rdN1(vRdW.xz*.09)*.6+rdN1(vRdW.xz*.31)*.4);diffuseColor.rgb*=mix(1.,mix(.62,.42,rdPud),uRdWet);roughnessFactor=mix(roughnessFactor,mix(.3,.05,rdPud),uRdWet);}')
-   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(uRdWet>.01){vec3 fnR=normalize(vNormal);if(dot(fnR,normal)<0.)fnR=-fnR;normal=normalize(mix(normal,fnR,uRdWet*mix(.86,.97,rdPud)));}')
+   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{vec3 fnD=normalize(vNormal);if(dot(fnD,normal)<0.)fnD=-fnD;normal=normalize(mix(normal,fnD,smoothstep(4.,22.,length(vViewPosition))));}\nif(uRdWet>.01){vec3 fnR=normalize(vNormal);if(dot(fnR,normal)<0.)fnR=-fnR;normal=normalize(mix(normal,fnR,uRdWet*mix(.86,.97,rdPud)));}')
+   .replace(RDX_OUT,'if(uLmN>.5){vec3 nWL=inverseTransformDirection(normal,viewMatrix);outgoingLight+=rdLamps(vRdW,nWL,normalize(cameraPosition-vRdW),diffuseColor.rgb,mix(.42,.16,uRdWet),mix(1.,1.6,uRdWet));}\n'+RDX_OUT)
    .replace(RDX_OUT,`if(uRdOn>.5&&uRdWet>.01){
     float pud=rdPud;
     vec4 rc=uRdMat*vec4(vRdW,1.);vec2 ruv=rc.xy/rc.w;
@@ -18066,23 +18296,55 @@ function rdxRoad(m){
     float amt=clamp((pud*.95+(1.-pud)*.72)*Fr*edge*hf*uRdWet,0.,.96);
     outgoingLight=mix(outgoingLight,mix(rB,mix(rB,rS,.7),pud),amt);
    }\n`+RDX_OUT)};
- m.customProgramCacheKey=()=>pk+'|rdxR';m.needsUpdate=true}
+ m.customProgramCacheKey=()=>pk+'|rdxR2';m.needsUpdate=true}
 function rdxRoadsScan(){
  try{if(WXM.road)rdxRoad(WXM.road)}catch(e){}
  try{if(OWE&&OWE.list)for(const e of OWE.list){if(e.wx&&e.wx.road)rdxRoad(e.wx.road)}}catch(e){}}
+/* 車の塗装の映り込み（第42段階）: 実車のように「空は明るく・地面は暗く」映り込み、水平線がくっきり入る。
+   クリアコートは鏡に近く、下を向いた面や車体の下側は暗く沈める。拡散光を少し抑えて“のっぺり”を無くす */
+RDX.PU={uPSky:{value:4.},uPGr:{value:.14},uPDif:{value:.64},uPHz:{value:1.}};
+function rdxPaint(m){
+ if(!m||m.userData.rdxP||!m.isMeshStandardMaterial||m.transparent)return;m.userData.rdxP=1;
+ const pc=m.isMeshPhysicalMaterial&&m.clearcoat>.5,prev=m.onBeforeCompile,pk=m.customProgramCacheKey?m.customProgramCacheKey():'';
+ if(pc){m.clearcoatRoughness=Math.min(m.clearcoatRoughness||.03,.018)}
+ m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);Object.assign(sh.uniforms,RDX.PU,RDX.LU);
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRdPW;').replace('#include <project_vertex>','#include <project_vertex>\nvRdPW=(modelMatrix*vec4(transformed,1.)).xyz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRdPW;uniform float uPSky,uPGr,uPDif,uPHz;\n'+RDX_LMP)
+   .replace(RDX_OUT,'if(uLmN>.5){vec3 nWP=inverseTransformDirection(normal,viewMatrix);outgoingLight+=rdLamps(vRdPW,nWP,normalize(cameraPosition-vRdPW),diffuseColor.rgb*(1.-metalnessFactor),'+(pc?'.1':'.3')+','+(pc?'2.2':'1.')+');}\n'+RDX_OUT)
+   .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
+#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
+{
+ vec3 nW=inverseTransformDirection(geometry.normal,viewMatrix);
+ vec3 rB=inverseTransformDirection(reflect(-geometry.viewDir,geometry.normal),viewMatrix);
+ float occ=mix(.38,1.,smoothstep(-.7,.25,nW.y));
+ float hB=smoothstep(-.10,.16,rB.y);
+ radiance*=mix(uPGr*1.6,1.+(uPSky-1.)*.55,hB)*occ;
+ #ifdef CLEARCOAT
+ vec3 rC=inverseTransformDirection(reflect(-geometry.viewDir,geometry.clearcoatNormal),viewMatrix);
+ float hC=smoothstep(-.012,.03,rC.y);
+ float band=exp(-max(rC.y,0.)*9.)*uPHz;
+ clearcoatRadiance*=mix(uPGr,uPSky+band*.9,hC)*occ;
+ #endif
+ irradiance*=uPDif*mix(.55,1.,occ);
+ #if defined( STANDARD ) && defined( ENVMAP_TYPE_CUBE_UV )
+ iblIrradiance*=uPDif*mix(.55,1.,occ);
+ #endif
+}
+#endif`)};
+ m.customProgramCacheKey=()=>pk+'|rdxP2';m.needsUpdate=true}
 /* 車（自分の車＋周りの車）の材質へ動的な反射を割り当てる */
 RDX.mset=new Set();RDX.models=new Set();
 function rdxApplyModel(model){
  if(!model||!RDX.envT||RDX.models.has(model))return;RDX.models.add(model);
  model.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{
-  if(!m||RDX.mset.has(m)||!m.isMeshStandardMaterial)return;RDX.mset.add(m);RDX.saved.push({m,e:m.envMap});m.envMap=RDX.envT;m.needsUpdate=true;rdxGlass(m)})})}
+  if(!m||RDX.mset.has(m)||!m.isMeshStandardMaterial)return;RDX.mset.add(m);RDX.saved.push({m,e:m.envMap});m.envMap=RDX.envT;m.needsUpdate=true;rdxGlass(m);rdxPaint(m)})})}
 function rdxApplyCar(model){
  if(model===null){for(const s of RDX.saved){s.m.envMap=s.e;s.m.needsUpdate=true}RDX.saved=[];RDX.mset.clear();RDX.models.clear();RDX.model=null;return}
  RDX.model=model;rdxApplyModel(model);
  try{for(const c of cars)if(c&&c.model)rdxApplyModel(c.model)}catch(e){}}
 function rdxCube(){
  const lv=RDX.lvl(),mob=MOBILE_GPU;
- if(!RDX.cube){const size=mob?128:256;
+ if(!RDX.cube){const size=256;
   RDX.cube=new T.WebGLCubeRenderTarget(size,{type:GFX.hdr?T.HalfFloatType:T.UnsignedByteType,format:T.RGBAFormat,generateMipmaps:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
   RDX.ccam=new T.CubeCamera(.3,3000,RDX.cube);RDX.face=-6}
  const cam=RDX.ccam;cam.position.set(me.x,(me.model?me.model.position.y:me.y)+.75,me.z);cam.updateMatrixWorld(true);
@@ -18126,6 +18388,7 @@ RDX.tick=function(camera){
  const lv=RDX.lvl(),live=me&&me.model&&(state==='race'||state==='count'||state==='grid'||state==='fin');
  RDX.fr=(RDX.fr||0)+1;if(RDX.fr%60===1)rdxRoadsScan();
  try{RDX.U.uRdWet.value=GXF.u.uWet.value}catch(e){}
+ try{RDX.lampSel(camera)}catch(e){RDX.LU.uLmN.value=0}
  if(!lv||!live){RDX.U.uRdOn.value=0;if(RDX.saved.length&&(!lv))rdxApplyCar(null);return}
  if(RDX.envT&&(me.model!==RDX.model||RDX.fr%30===2))rdxApplyCar(me.model);
  rdxCube();
