@@ -496,7 +496,8 @@ body.race #tutSkip{top:calc(124px + env(safe-area-inset-top))}
 #opn.o3.lg .opFlash{animation-delay:.5s;top:60%}
 #opn.o3.lg .opSweep{animation-delay:.4s}
 #opn.o3.lg .opTap{animation-delay:1.5s;bottom:calc(11vh + env(safe-area-inset-bottom))}
-</style><script src="graphics/three.min.js"></script><script src="graphics/art.js"></script><script src="graphics/relief.js"></script><script src="aero/__aero.js"></script></head><body>
+</style><script type="importmap">{"imports":{"three":"./graphics/vendor/r180/three.module.js","three/webgpu":"./graphics/vendor/r180/three.webgpu.js","three/tsl":"./graphics/vendor/r180/three.tsl.js","three/addons/":"./graphics/vendor/r180/addons/"}}</script>
+<script src="graphics/three.min.js"></script><script src="graphics/art.js"></script><script src="graphics/relief.js"></script><script src="aero/__aero.js"></script></head><body>
 <!-- ===== 起動の流れ（第41段階）: TAP TO START → シネマティック・オープニング → ロード画面 → メニュー =====
      最初のタップで音を有効にして、そのままメニューBGMをオープニングから流す（ロード中もメニューまで途切れずに続く）。 -->
 <style id="rdIntroCss">
@@ -778,7 +779,7 @@ window.__ldHook=function(pc){lastP=pc;if(!built)return;var f=Math.max(0,Math.min
 <div id="dBar"><button class="btn" id="dP" aria-label="前の車">◀︎</button><button class="btn" id="dBuy"></button><button class="btn" id="dSnd">♪ 試聴</button><button class="btn" id="dBack">BACK</button><button class="btn" id="dX" aria-label="次の車">▶︎</button></div>
 </div>
 <div class="ov scr" id="settings"><h2>SETTINGS</h2><div class="sub">変更は自動で保存されます</div>
-<button class="btn" id="sL"></button><button class="btn" id="sQ"></button><button class="btn" id="sS"></button><button class="btn" id="sD"></button><button class="btn" id="sV"></button><button class="btn" id="sDM"></button><button class="btn" id="sCX"></button><button class="btn" id="sAC"></button><button class="btn" id="sMB"></button><button class="btn" id="sSM"></button><button class="btn" id="sRF"></button><button class="btn" id="sHN"></button><button class="btn" id="sTR" style="display:none"></button><button class="btn" id="sSZ" style="display:none"></button><button class="btn" id="sDev">開発者コード</button><button class="btn" id="sBack">BACK</button></div>
+<button class="btn" id="sL"></button><button class="btn" id="sQ"></button><button class="btn" id="sS"></button><button class="btn" id="sD"></button><button class="btn" id="sV"></button><button class="btn" id="sDM"></button><button class="btn" id="sCX"></button><button class="btn" id="sAC"></button><button class="btn" id="sMB"></button><button class="btn" id="sSM"></button><button class="btn" id="sRF"></button><button class="btn" id="sGPU56">RENDERER: WEBGL</button><div class="sub" id="gpu56Status">WebGPUは実験版（走行中のみ）。通常版は高画質WebGL。</div><button class="btn" id="gpu58Report">描画診断を保存</button><button class="btn" id="sHN"></button><button class="btn" id="sTR" style="display:none"></button><button class="btn" id="sSZ" style="display:none"></button><button class="btn" id="sDev">開発者コード</button><button class="btn" id="sBack">BACK</button></div>
 <div class="ov scr" id="news"><h2>NEWS</h2><div class="sub" style="margin:0">Announcements from the team</div>
 <div class="card" style="padding:4px 12px"><div id="nwList"></div></div>
 <button class="btn" id="nwBack">BACK</button></div>
@@ -860,7 +861,7 @@ let TRAMPS=[],TRC={KT:8,KZ:16,RMN:80,GZ:10,WR:8.4,E0:8};
 function showErr(e){const m=$('err');m.style.display='block';m.textContent='⚠ エラー: '+((e&&e.message)||e);console.error(e)}
 addEventListener('error',ev=>showErr(ev.error||ev.message));
 addEventListener('unhandledrejection',ev=>showErr(ev.reason));
-const CDN=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js','https://unpkg.com/three@0.128.0/build/three.min.js'];
+const CDN=['./graphics/three.min.js'];
 let pct=0,phase='dl';
 const setP=(p,t)=>{pct=Math.max(pct,Math.min(100,p));$('ldn').innerHTML=Math.floor(pct)+'<small>%</small>';$('ldb').style.width=pct+'%';if(t)$('ldt').textContent=t;try{window.__ldHook&&window.__ldHook(pct,t)}catch(e){}};
 const stage=async(p,t)=>{setP(p,t);await new Promise(r=>setTimeout(r,30))};
@@ -945,6 +946,55 @@ const CITYG=ctex(128,128,(x,w,h)=>{x.fillStyle='#4a4c50';x.fillRect(0,0,w,h);for
 const ground=new T.Mesh(new T.PlaneGeometry(7000,7000).rotateX(-PI/2),new T.MeshStandardMaterial({map:gT,roughness:1}));ground.position.y=-.2;ground.receiveShadow=true;sc.add(ground);
 /* ===== GT3-GFX: 樹木キット(杉・広葉樹・紅葉・松・草・岩) ===== */
 const GTQ={scale:1,lod:1,acc:0,n:0,good:0,min:.5};
+const P54={next:0,live:false,loss:false,shadow:0,faces:0,planar:0,frames:0,retired:new Set(),timer:0};
+// Phase55: adapt secondary work before reducing the main image resolution.
+const P55={tier:0,ms:16.67,work:0,good:0,slow:0,since:0,aux:0,mainCalls:0,triangles:0,miss:0,hud:0,shadowState:new WeakMap(),contextRecoveries:0};
+// Phase56 opt-in native WebGPU path. The classic renderer remains the fallback.
+const P56={want:false,loading:false,gpu:null,error:'',generation:0,ready:false,active:false,frames:0};
+function p56Ui(){const b=$('sGPU56'),d=$('gpu56Status');if(b)b.textContent='RENDERER: '+(P56.want?(P56.ready?'WEBGPU (BETA)':'WEBGPU ...'):'WEBGL');if(d)d.textContent=P56.error?'WebGLに戻りました: '+P56.error:P56.want?(P56.ready?'走行中はWebGPU / メニュー・写真はWebGL。Phase59 反射・天候・省電力試験版。':'WebGPU初期化中…'):'WebGPUは実験版（走行中のみ）。通常版は高画質WebGL。';}
+function p56Fail(e){P56.error=String(e&&e.message||e||'GPU error').slice(0,180);P56.want=false;P56.ready=false;P56.active=false;P56.loading=false;P56.generation++;const g=P56.gpu;P56.gpu=null;try{g&&g.dispose()}catch(_){}p56Ui();console.warn('Phase56 fallback',e)}
+async function p56Enable(){if(P56.loading||P56.ready)return;P56.want=true;P56.loading=true;P56.error='';const gen=++P56.generation;p56Ui();let g=null;try{if(!navigator.gpu||!window.isSecureContext)throw Error('このブラウザはWebGPUに未対応');const m=await import('./graphics/phase56-webgpu.mjs');if(gen!==P56.generation)return;g=await m.createPhase56($('c'),{mobile:MOBILE_GPU,onError:e=>{if(gen===P56.generation)p56Fail(e)}});if(gen!==P56.generation){g.dispose();return}P56.gpu=g;P56.ready=true;P56.loading=false;p56Ui()}catch(e){if(g)try{g.dispose()}catch(_){}if(gen===P56.generation)p56Fail(e)}}
+function p56Disable(){P56.generation++;P56.want=P56.loading=P56.ready=P56.active=false;P56.error='';const g=P56.gpu;P56.gpu=null;try{g&&g.dispose()}catch(_){}p56Ui()}
+const P58={samples:[],last:0};
+// Phase59: preserve race frame target; cut work that cannot be seen or heard.
+const P59={started:false,raf:0,viewportAt:0,viewportChecks:0,target:60,hiddenStops:0,audioSuspends:0,audioResume:null,hiddenSince:0,hiddenMs:0,menuFrames:0};
+function p59Target(live,photo,screenId,mobile){if(live||photo||!mobile)return 60;return ['settings','modesel','carsel','crs','lps','gsel','dsel','dpick','dgrid'].includes(screenId)?20:30}
+function p59Schedule(){if(P59.started&&!P59.raf&&!document.hidden&&!halted&&!P54.loss)P59.raf=requestAnimationFrame(loop)}
+function p59Visibility(){
+ if(!P59.started)return;
+ if(document.hidden){if(P59.raf){cancelAnimationFrame(P59.raf);P59.raf=0;}P59.hiddenStops++;P59.hiddenSince=performance.now();P54.next=0;try{if(A&&A.ac&&A.ac.state==='running'){const ac=A.ac;P59.audioResume=ac;P59.audioSuspends++;ac.suspend().then(()=>{if(!document.hidden&&P59.audioResume===ac)p59ResumeAudio()}).catch(()=>{});}}catch(e){}return}
+ if(P59.hiddenSince){P59.hiddenMs+=performance.now()-P59.hiddenSince;P59.hiddenSince=0;}last=performance.now();P54.next=0;P59.viewportAt=0;P55.ms=16.67;P55.slow=P55.good=0;GTQ.acc=GTQ.n=0;p59ResumeAudio();p59Schedule();
+}
+function p59ResumeAudio(){const ac=P59.audioResume;if(!ac||document.hidden)return;try{ac.resume().then(()=>{if(P59.audioResume===ac&&!document.hidden)P59.audioResume=null;else if(document.hidden)ac.suspend().catch(()=>{})}).catch(()=>{})}catch(e){}}
+document.addEventListener('visibilitychange',p59Visibility);
+for(const ev of ['pointerdown','touchend','keydown'])document.addEventListener(ev,p59ResumeAudio,{passive:true});
+function p59Stats(){return {target:P59.target,viewportChecks:P59.viewportChecks,hiddenStops:P59.hiddenStops,hiddenMs:Math.round(P59.hiddenMs+(P59.hiddenSince?performance.now()-P59.hiddenSince:0)),audioSuspends:P59.audioSuspends,menuFrames:P59.menuFrames}};
+window.__phase59=()=>({...window.__phase58(),power:p59Stats()});
+window.__phase58=window.__phase57=window.__phase56=()=>({requested:P56.want,ready:P56.ready,backend:P56.active?'WebGPU':'WebGL',error:P56.error,fps:Math.round(fpsSm),quality:S.q,scale:GTQ.scale,stats:P56.gpu?P56.gpu.stats:null,legacy:window.__phase55()});
+$('sGPU56').onclick=()=>P56.want?p56Disable():p56Enable();$('gpu58Report').onclick=()=>{const data={version:'Phase59',snapshot:window.__phase59(),samples:P58.samples};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='shindo-phase59-diagnostics.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)};p56Ui();
+if(new URLSearchParams(location.search).get('webgpu')==='1')p56Enable();
+
+function p55Budget(dt){
+ if(!(dt>0)||dt>.25)return;const now=performance.now();P55.ms+=(dt*1000-P55.ms)*.08;
+ if(P55.ms>19.3){P55.slow++;P55.good=0}else if(P55.ms<17.6&&P55.work<12.0){P55.good++;P55.slow=0}else{P55.slow=Math.max(0,P55.slow-1);P55.good=0}
+ if(P55.slow>=20&&now-P55.since>850){P55.slow=0;P55.since=now;if(P55.tier<3){P55.tier++;GTQ.lod=[1,.94,.84,.72][P55.tier]}else if(GTQ.scale>GTQ.min+.001){GTQ.scale=Math.max(GTQ.min,GTQ.scale-.07);resize()}}
+ else if(P55.good>=180&&now-P55.since>4500){P55.good=0;P55.since=now;if(GTQ.scale<.999){GTQ.scale=Math.min(1,GTQ.scale+.04);resize()}else if(P55.tier>0){P55.tier--;GTQ.lod=[1,.94,.84,.72][P55.tier]}}
+}
+window.__phase55=()=>({...window.__phase54(),tier:P55.tier,frameMs:+P55.ms.toFixed(2),cpuSubmitMs:+P55.work.toFixed(2),mainDrawCalls:P55.mainCalls,mainTriangles:P55.triangles,missedFrames:P55.miss,auxiliaryPasses:P55.aux,displayTarget:60});
+// Expose read-only snapshots for device testing, no extra rendering context.
+window.__phase54=()=>({backend:'WebGL',webgpuAvailable:!!navigator.gpu,fps:Math.round(fpsSm),scale:GTQ.scale,reflectionFaces:P54.faces,planarPasses:P54.planar,frames:P54.frames,contextLost:P54.loss,geometries:R.info.memory.geometries,textures:R.info.memory.textures,programs:R.info.programs?R.info.programs.length:0});
+// Retire detached meshes without destroying resources shared with visible cars or cached templates.
+function p54Retire(o){if(!o)return;P54.retired.add(o);clearTimeout(P54.timer);P54.timer=setTimeout(p54Collect,400)}
+function p54Collect(){if(!P54.retired.size)return;const gs=new Set(),ms=new Set(),keepG=new Set(),keepM=new Set();
+ const walk=(root,g,m)=>{if(!root||!root.traverse)return;root.traverse(x=>{if(x.geometry)g.add(x.geometry);if(x.material)for(const a of [].concat(x.material))if(a)m.add(a)})};
+ for(const o of P54.retired)if(!o.parent)walk(o,gs,ms);P54.retired.clear();if(!gs.size&&!ms.size)return;
+ walk(sc,keepG,keepM);try{for(const a of GTMP.m.values())for(const o of a)walk(o,keepG,keepM);for(const o of Object.values(TPL))walk(o,keepG,keepM)}catch(e){}
+ // Release GPU copies; shared textures remain untouched. If a cached resource is reused Three.js can upload it again.
+ for(const g of gs)if(!keepG.has(g))g.dispose();for(const m of ms)if(!keepM.has(m))m.dispose();
+ try{if(R.renderLists&&R.renderLists.dispose)R.renderLists.dispose()}catch(e){}
+}
+$('c').addEventListener('webglcontextlost',ev=>{ev.preventDefault();P54.loss=true;try{save()}catch(e){};showErr(new Error('GPUメモリまたは描画コンテキストが停止しました。ページを再読み込みしてください。'))});
+$('c').addEventListener('webglcontextrestored',()=>{try{if($('err'))$('err').textContent='GPUが復旧しました。安全のためページを再読み込みしてください。'}catch(e){}});
 const GTU={uTime:{value:0},uSnow:{value:0},uWet:{value:0},uWind:{value:1}};
 const GTL={uNight:{value:0},uWet:{value:0},grp:null,pts:[]};
 const GTS={x:40,y:70,z:25};
@@ -1079,7 +1129,7 @@ function gtRockG(seed){const b=gtB(),ic=new T.IcosahedronGeometry(1,1),pa=ic.att
   gtV(b,px*m*1.15,(py<0?py*.3:py*.62)*m,pz*m,px,py+.1,pz,GT_SW[0],GT_SW[1],[tone,tone*.97,tone*.9],0)}
  for(let i=0;i<pa.count;i+=3)b.i.push(i,i+1,i+2);ic.dispose();return gtGeo(b)}
 /* 木・葉のマテリアル: Lambert(頂点ライティング)+風揺れ+雪化粧。スマホでも軽い */
-function gtSnowPatch(m,hOff,hSc,wind){m.onBeforeCompile=sh=>{sh.uniforms.uTime=GTU.uTime;sh.uniforms.uSnow=GTU.uSnow;sh.uniforms.uWet=GTU.uWet;sh.uniforms.uWind=GTU.uWind;
+function gtSnowPatch(m,hOff,hSc,wind){m.userData.p56Snow={hOff,hSc,wind};m.onBeforeCompile=sh=>{sh.uniforms.uTime=GTU.uTime;sh.uniforms.uSnow=GTU.uSnow;sh.uniforms.uWet=GTU.uWet;sh.uniforms.uWind=GTU.uWind;
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float sw;uniform float uTime;uniform float uWind;varying float vH;').replace('#include <begin_vertex>',`#include <begin_vertex>
  vH=(position.y+${hOff.toFixed(2)})*${hSc.toFixed(2)};
  ${wind?`#ifdef USE_INSTANCING
@@ -1241,14 +1291,12 @@ GTC.apply=function(t,w){if(!GTC.mat)return;const tc={dawn:[1,.82,.72],day:[1,1,1
 const GTK={m:null};
 function gtBlobInit(){const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(0,0,0,.8)');g.addColorStop(.55,'rgba(0,0,0,.44)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
  const m=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),48);m.frustumCulled=false;m.renderOrder=3;m.count=0;sc.add(m);GTK.m=m}
-GTK.upd=function(){const m=GTK.m;if(!m)return;let n=0;const M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),V=new T.Vector3(),S3=new T.Vector3();
+GTK.upd=function(){const m=GTK.m;if(!m)return;let n=0;const a=GTK.tmp||(GTK.tmp=[new T.Matrix4(),new T.Quaternion(),new T.Euler(),new T.Vector3(),new T.Vector3()]);const [M,Q,E,V,S3]=a;
  if(typeof cars!=='undefined'&&(state==='race'||state==='grid'||state==='count'||state==='fin')){for(const c of cars){if(n>=48)break;if(!c||c.x==null)continue;const gy=(c.roadY!=null?c.roadY:c.y)||0;let sl=0;try{sl=slope[c.idx|0]||0}catch(e){}
   E.set(0,-c.th,Math.atan(sl),'YXZ');Q.setFromEuler(E);M.compose(V.set(c.x,gy+.035,c.z),Q,S3.set(5.3,1,2.5));m.setMatrixAt(n++,M)}}
  m.count=n;if(n)m.instanceMatrix.needsUpdate=true};
 /* 動的解像度: 端末が60fpsに届かないと解像度と木のLODを下げ、余裕があれば戻す */
-GTQ.upd=function(dt){if(!(dt>0)||dt>.25)return;GTQ.acc+=dt;GTQ.n++;if(GTQ.acc<1.5)return;const ms=GTQ.acc/GTQ.n*1000;GTQ.acc=0;GTQ.n=0;
- if(ms>17.6&&GTQ.scale>GTQ.min+.001&&performance.now()-(GTQ.lr||0)>2500){GTQ.lr=performance.now();GTQ.scale=Math.max(GTQ.min,GTQ.scale-.08);GTQ.lod=Math.max(.6,GTQ.lod-.12);GTQ.good=0;try{resize()}catch(e){}}
- else if(ms<14.6){if(++GTQ.good>=4&&GTQ.scale<1&&performance.now()-(GTQ.lr||0)>4000){GTQ.lr=performance.now();GTQ.scale=Math.min(1,GTQ.scale+.05);GTQ.lod=Math.min(1,GTQ.lod+.08);GTQ.good=0;try{resize()}catch(e){}}}else GTQ.good=0};
+GTQ.upd=p55Budget;
 
 /* ===== GT3-GFX: 崖(コンクリート擁壁・岩の切土)・森の地面・遠景の山の森の質感(プロシージャル/追加データ無し) ===== */
 const GT_GLN=`
@@ -3013,7 +3061,7 @@ function ptTerrain(){
   {const tm=new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:DS2});if(!FUJI){try{gtTerrainPatch(tm)}catch(e){console.warn('gtTerrain',e)}}mk(g,tm)}};
  return{hm,dist,mesh}}
 async function buildScene(st){
- TG.children.slice().forEach(o=>{TG.remove(o);o.traverse(x=>{if(x.geometry)x.geometry.dispose()})});if(DKG.grp)DKG.grp.visible=!!COURSES[CUR].dk;ground.visible=true;
+ TG.children.slice().forEach(o=>{TG.remove(o);p54Retire(o)});if(DKG.grp)DKG.grp.visible=!!COURSES[CUR].dk;ground.visible=true;
 OWS.begin(!!COURSES[CUR].ow);
 const HW=!!COURSES[CUR].hw,C1=!!COURSES[CUR].c1,LK=!!COURSES[CUR].lake,FJ=FUJI,HD=C1?W+2.6:15,HX=C1?W+1.6:13.7;{const g_=ground.material;g_.map=C1?CITYG:gT;g_.needsUpdate=true}const region=geoRegion(COURSES[CUR]);horizonEnabled.value=geoImages[region]?1:0;if(horizonEnabled.value){horizonMap.value=geoTex(region,false);horizonMap.value.wrapT=T.ClampToEdgeWrapping}horizonRotation.value=COURSES[CUR].fsw?-.075:COURSES[CUR].suz?.13:0;
  WXM.mtn&&WXM.mtn.forEach(o=>o.visible=!HW&&!horizonEnabled.value);
@@ -6801,7 +6849,7 @@ function gxPaint(m){if(!GXF.ok||!m||!m.isMeshPhysicalMaterial||(m.userData&&m.us
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGxP;varying vec3 vGxN;uniform float uWet;\nvec3 gxH3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}')
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nvec3 gxDrop=vec3(0.);\n{float vd=length(vViewPosition);\n '+(MOBILE_GPU?'':'vec3 fp=vGxP*380.;vec3 h=gxH3(floor(fp))-.5;normal=normalize(normal+h*'+(mt?'.16':'.06')+'*smoothstep(5.,1.2,vd));')+'\n if(uWet>.01){vec3 wp=vGxP*24.;vec3 hh=gxH3(floor(wp));vec3 o=fract(wp)-.5-(hh-.5)*.5;float rr=.11+hh.x*.17;float dd=length(o);\n  float up=clamp(normalize(vGxN).y*.6+.55,0.,1.);float dr=smoothstep(rr,rr*.45,dd)*step(.3,hh.y)*up*uWet;\n  gxDrop=o/max(rr,.01)*dr*1.5*smoothstep(16.,2.,vd);}}')
    .replace('#include <clearcoat_normal_fragment_begin>','#include <clearcoat_normal_fragment_begin>\n#ifdef CLEARCOAT\nclearcoatNormal=normalize(clearcoatNormal+gxDrop);\n#endif')};
- m.customProgramCacheKey=function(){return pk+'|gxf'+(GXF.ok?1:0)};m.needsUpdate=true;GXF.list.push(m)}
+ m.customProgramCacheKey=function(){return pk+'|gxf'+(GXF.ok?1:0)};m.needsUpdate=true;GXF.list.push(m);if(GXF.list.length>128)GXF.list.splice(0,GXF.list.length-128)}
 function gxPaintAll(o){if(!GXF.ok||!o)return;o.traverse(x=>{if(!x.isMesh||!x.material)return;(Array.isArray(x.material)?x.material:[x.material]).forEach(gxPaint)})}
 GXF.check=function(){if(!GXF.ok||!GXF.list.length)return;const gl=R.getContext();
  for(const m of GXF.list.slice(-6)){let p=null;try{p=R.properties.get(m).currentProgram}catch(e){}
@@ -10146,7 +10194,7 @@ function chaseRes(){const C=CHS||{ph:1},win=C.end==='win';let pay;
  $('pay').innerHTML=(win?'賞金 <b>+Sc 80,000</b>':'罰金 <b>-Sc '+(-pay).toLocaleString()+'</b>')+'<br>所持金 Sc '+S.money.toLocaleString();
  const e=$('taRk');if(e)e.style.display='none';$('rR').textContent='もう一度逃げる';show('res')}
 
-function buildRace(){chaseClear();if(CH)chaseInit();wxApply();$('pay').innerHTML='';cars.forEach(c=>{try{DMG.drop(c)}catch(e){}sc.remove(c.model)});cars=[];try{DMG.clearFx()}catch(e){}ghostDrop();soilClear();mkTraffic();if(G3.o()){G3.build();return}
+function buildRace(){chaseClear();if(CH)chaseInit();wxApply();$('pay').innerHTML='';cars.forEach(c=>{try{DMG.drop(c)}catch(e){}sc.remove(c.model);p54Retire(c.model)});cars=[];try{DMG.clearFx()}catch(e){}ghostDrop();soilClear();mkTraffic();if(G3.o()){G3.build();return}
  me=mkCar(S.car,carCol(S.car),PL,true,tnOf(S.car).sp,specOf(S.car),tnOf(S.car));me.vb=(G3.net&&G3.net.selfV)|0;if(DKM){cars.push(me);if(COURSES[CUR].dk)dkSpawn(me);else orSpawn(me);camYaw=me.th;stand();return}if(OW){cars.push(me);placeAt(me,(OWSP!=null)?OWSP-COURSES[CUR].G:(OW2?OW2.st0-COURSES[CUR].G:-9),0);me.lap=0;locate(me);camYaw=me.th;stand();return}if(DRF&&!(TUT&&TUT.solo)){drfBuild();return}DRS=null;if(TA||(TUT&&TUT.solo)){cars.push(me);placeAt(me,(TUT&&TUT.solo)?tutStart():-9,0);me.lap=0;locate(me);camYaw=me.th;stand();ghostMake();return}
  const nAI=AI30?(PT?Math.min(30,2*(Math.floor((COURSES[CUR].G-10.5)/6.2)+1)-1):30):7,slotMe=AI30?(PT?Math.min(nAI,5):20):SLOT,tot=nAI+1;
  if(AI30&&PT&&nAI<30)setTimeout(()=>{try{toast('山道コースは道が短いので、AIは'+nAI+'人までです')}catch(e){}},400);
@@ -11268,11 +11316,11 @@ function trkLite(t){try{const blk=DT.trkBlk||(DT.trkBlk=new T.MeshBasicMaterial(
    コース/レースを開始し直すたびに交通車のモデルを clone し直さず、片付けた車を「同じシード・車種・色」の組ごとに保管して使い回す。
    ナンバーや色は同じシードなら同じ結果なので、オンラインでも全員同じ見た目のまま。損傷は DMG.drop で元に戻してから保管する。
    保管は最大 GTMP.max 台。キーの無い車(パトカー等)は対象外。 */
-const GTMP={m:new Map(),n:0,max:48,hit:0,miss:0};window.__gtMp=GTMP;
+const GTMP={m:new Map(),n:0,max:MOBILE_GPU?12:48,hit:0,miss:0};window.__gtMp=GTMP;
 function gtMpGet(key,mk){const a=GTMP.m.get(key);
  if(a&&a.length){const m=a.pop();GTMP.n--;GTMP.hit++;m.visible=true;m.position.set(0,0,0);m.rotation.set(0,0,0);m.rotation.order='YZX';m.scale.set(1,1,1);return m}
  GTMP.miss++;const m=mk();if(m&&m.userData)m.userData.gtk=key;return m}
-function gtMpFree(list){for(const m of list){const k=m&&m.userData&&m.userData.gtk;if(!k||GTMP.n>=GTMP.max||m.parent)continue;let a=GTMP.m.get(k);if(!a)GTMP.m.set(k,a=[]);if(a.indexOf(m)<0){a.push(m);GTMP.n++}}}
+function gtMpFree(list){for(const m of list){const k=m&&m.userData&&m.userData.gtk;if(!m||m.parent)continue;if(!k||GTMP.n>=GTMP.max){p54Retire(m);continue;}let a=GTMP.m.get(k);if(!a)GTMP.m.set(k,a=[]);if(a.indexOf(m)<0){a.push(m);GTMP.n++}}}
 function trafficClone(kind,ci,ki){
  const key=kind+'_'+ci+'_'+(TK[kind]&&TK[kind].nk?0:ki);let t=TPL[key];
  if(!t){const d=TK[kind];
@@ -11286,15 +11334,11 @@ function trafficClone(kind,ci,ki){
 */
 let shT=0;
 function mobileShadowCull(dt){
- if(!me||!me.model)return;
- shT-=dt;if(shT>0)return;shT=.10;
- const mx=me.x,mz=me.z,near2=(MOBILE_GPU?90:150)*(MOBILE_GPU?90:150);
- // プレイヤー車は常時影あり。
- me.model.traverse(o=>{if(o.isMesh)o.castShadow=true});
- // AI車は近距離のみ影を出す。
- for(const c of cars){if(!c||c===me||!c.model)continue;const dx=c.x-mx,dz=c.z-mz,on=dx*dx+dz*dz<near2;c.model.traverse(o=>{if(o.isMesh)o.castShadow=on})}
- // 交通車は近距離だけ影。遠距離は受影のみ残す。
- for(const c of TRF){if(!c||!c.model)continue;const dx=c.x-mx,dz=c.z-mz,on=dx*dx+dz*dz<near2;c.model.traverse(o=>{if(o.isMesh)o.castShadow=on})}
+ if(!me||!me.model)return;shT-=dt;if(shT>0)return;shT=.10;
+ const mx=me.x,mz=me.z,r=MOBILE_GPU?[90,82,70,60][P55.tier]:150,near2=r*r;
+ const set=(m,on)=>{if(!m||P55.shadowState.get(m)===on)return;P55.shadowState.set(m,on);m.traverse(o=>{if(o.isMesh)o.castShadow=on})};
+ set(me.model,true);for(const c of cars){if(!c||c===me||!c.model)continue;const dx=c.x-mx,dz=c.z-mz;set(c.model,dx*dx+dz*dz<near2)}
+ for(const c of TRF){if(!c||!c.model)continue;const dx=c.x-mx,dz=c.z-mz;set(c.model,dx*dx+dz*dz<near2)}
 }
 
 /* ================= 峠の対向車 =================
@@ -12866,7 +12910,7 @@ function specCam(dt){
  else if(k===7){rpDrone(dt,SPC);cam.fov=asp<1?72:60}
  else{const d=7.4+v*.022;cam.position.set(c.x-cy*d,Math.max(c.y+2.4,c.y+.9),c.z-sy*d);cam.lookAt(c.x+cy*9,c.y+1.4,c.z+sy*9);cam.rotateZ(-((c.rfT>0||c.tR||c.tP)?c.rollB||0:c.roll)*.6);cam.fov=(asp<1?70:56)+Math.min(v*.3,34)}
  cam.updateProjectionMatrix()}
-function speedFx(){const w=fx.width,h=fx.height;fxc.clearRect(0,0,w,h);const v=Math.abs(me.vf);
+function speedFx(){const w=fx.width,h=fx.height;if(P55.fxW!==w||P55.fxH!==h){P55.fxW=w;P55.fxH=h;fxc.clearRect(0,0,w,h)}const v=Math.abs(me.vf);
  return;const a=clamp((v-20)/55,0,1)*.55,m=Math.min(w,h);fxc.strokeStyle=`rgba(255,255,255,${a})`;fxc.lineWidth=1.5;fxc.beginPath();
  for(let i=0;i<64;i++){const an=rnd(0,PI*2),r1=m*rnd(.3,.55),r2=r1+m*rnd(.08,.2)*(1+clamp(v/70,0,1.4)),cx=w/2,cy=h*.46;fxc.moveTo(cx+Math.cos(an)*r1*1.3,cy+Math.sin(an)*r1);fxc.lineTo(cx+Math.cos(an)*r2*1.3,cy+Math.sin(an)*r2)}fxc.stroke()}
 /* ===== 頭文字D(アーケード)風: 次のカーブの標識を画面中央やや上に常時表示 / 逆走したら標識と一緒に「逆走！」 ===== */
@@ -13142,7 +13186,7 @@ function frame(dt){
   if(state==='grid'){tG-=dt;if(G3.o())tG=G3.grid();if(tG<=0){state='count';cdT=3;lastN=0;show(null)}}
   else if(state==='count'){cdT-=dt;if(G3.o())cdT=G3.cd();const n=Math.ceil(cdT);if(n>0&&n!==lastN){lastN=n;$('cd').textContent=n;beep(520,.18)}if(cdT<=0){state='race';raceT=0;goT=1;rpReset();$('cd').textContent='GO!';beep(1040,.5)}}
   else if(state==='race'||state==='fin'){raceT+=dt;try{detUpd()}catch(e){}if(G3.o())raceT=G3.rt();let bs=0;for(const c of cars){if(c.blown&&raceT>(c.blownT||0)+.6&&(c.fh||0)<=.1&&!c.air)c.blown=0;if(!c.remote){const w_=wv(c),sp_=Math.hypot(w_[0],w_[1]);if(sp_>bs)bs=sp_}}for(const o of TRF){if(o.dorm||o.wFz)continue;const w_=wv(o),sp_=Math.hypot(w_[0],w_[1]);if(sp_>bs)bs=sp_}const sub=Math.max(1,Math.min(2,Math.ceil(dt*60)),Math.min(10,Math.ceil(bs*dt/2)),Math.min(6,Math.ceil(dt*120-1e-6))),h=dt/sub;try{pnAmeUpd(dt)}catch(e){console.warn('pnAme',e)}CL=(TRF.length||EMV.length||(CH&&CHS&&CHS.pol.length))?cars.concat(TRF,CH&&CHS?CHS.pol:[],EMV):cars;trfUpd(raceT);
-   for(let s=0;s<sub;s++){try{CG40=cgMake(40)}catch(e){CG40=null}cars.forEach(c=>{if(c.dkR)return;if(c.drL){drLead(c,h);return}if(c.isP&&!c.auto)playerIn(c,h);else{aiCtl(c,h);if(c.isP&&TUT&&TUT.solo)tutOv(c,h)}step(c,h)});for(const o of TRF){try{trfCtl(o,h);if(!o.kin&&!o.dorm&&!o.wFz)step(o,h)}catch(e){if(!o.errW){o.errW=1;console.warn('traffic',e)}}}if(CH&&CHS&&CHS.on)for(const o of CHS.pol){chCtl(o,h);step(o,h)}try{collide()}catch(e){console.warn('collide',e)}try{trfUpd(raceT)}catch(e){console.warn('trfUpd',e)}}
+   for(let s=0;s<sub;s++){try{CG40=cgMake(40)}catch(e){CG40=null}cars.forEach(c=>{if(c.dkR)return;if(c.drL){drLead(c,h);return}if(c.isP&&!c.auto)playerIn(c,h);else{aiCtl(c,h);if(c.isP&&TUT&&TUT.solo)tutOv(c,h)}step(c,h)});for(const o of TRF){try{trfCtl(o,h);if(!o.kin&&!o.dorm&&!o.wFz)step(o,h)}catch(e){if(!o.errW){o.errW=1;console.warn('traffic',e)}}}if(CH&&CHS&&CHS.on)for(const o of CHS.pol){chCtl(o,h);step(o,h)}try{collide()}catch(e){console.warn('collide',e)}}try{trfUpd(raceT)}catch(e){console.warn('trfUpd',e)}
    if(G3.o())G3.remote(dt);if(CH)chaseUpd(dt);try{emUpd(dt)}catch(e){console.warn('emUpd',e)}try{heliUpd(dt)}catch(e){console.warn('heliUpd',e)}try{bxUpd(dt)}catch(e){console.warn('bxUpd',e)}try{bldUpd(dt)}catch(e){console.warn('bldUpd',e)}try{owUpd(dt)}catch(e){console.warn('owUpd',e)}if(DKM)try{G3.dkTick(dt)}catch(e){console.warn('dk',e)}stand();driftUpd(dt);if(DRF)try{drfUpd(dt)}catch(e){console.warn('drf',e)}rpRec(dt);if(goT>0){goT-=dt;if(goT<=0&&state==='race')$('cd').textContent=''}
    if(state==='fin'){fT-=dt;if(fT<=0){state='res';if(G3.o())G3.res();else showRes()}}}
  }
@@ -13151,14 +13195,20 @@ function frame(dt){
   if(TRF.length&&state!=='race'&&state!=='fin')trfUpd(raceT);
  ghostUpd((paused||TUTZ)?0:dt);updVisual((paused||TUTZ)?0:dt);try{DMG.upd((paused||TUTZ)?0:dt)}catch(e){console.warn('dmg',e)}hzUpd();updCam(dt);if(DKM&&G3.dkCam)try{G3.dkCam(dt)}catch(e){console.warn('dkCam',e)}mobileShadowCull(dt);
  sky.position.copy(cam.position);wxFx(dt,me.x,me.y,me.z,me.th);try{WIP.upd(dt)}catch(e){}{const pc=PH.on?phCar():me;dl.position.set(pc.x+GTS.x,pc.y+GTS.y,pc.z+GTS.z);dl.target.position.set(pc.x,pc.y,pc.z)}
- GTR.tick(dt);GTK.upd();R.render(sc,cam);try{RWG.post((paused||TUTZ)?0:dt)}catch(e){console.warn('rwg',e)}if(PH.shot)phCapture();speedFx();if(G3.draw)G3.draw();if(document.body.classList.contains('race'))hudUpd();audio(dt)}
+ GTR.tick(dt);GTK.upd();R.render(sc,cam);try{RWG.post((paused||TUTZ)?0:dt)}catch(e){console.warn('rwg',e)}if(PH.shot)phCapture();speedFx();if(G3.draw)G3.draw();if(document.body.classList.contains('race')&&performance.now()-P55.hud>=32){P55.hud=performance.now();hudUpd()}audio(dt)}
 var FERR=0;let last=performance.now(),halted=false,fpsSm=60,fpsT=0;
-function loop(now){if(halted)return;requestAnimationFrame(loop);if(window.__opnHold===1){last=now;return}{const z=vsz();if(z[0]!==RSZ.w||z[1]!==RSZ.h)resize()}
- const rawDt=(now-last)/1000;
- fpsSm+=(1/Math.max(rawDt,1e-3)-fpsSm)*Math.min(1,rawDt*6);
- fpsT+=rawDt;if(fpsT>.2){fpsT=0;const fe=$('fps');if(fe)fe.textContent=Math.round(fpsSm)+' FPS'}
- try{const dt=Math.min(.05,rawDt);last=now;if(!PH.busy)frame(dt);FERR=0}catch(e){FERR++;console.warn('frame',e);if(FERR>=30){halted=true;showErr(e)}}}
-
+function loop(now){P59.raf=0;if(halted||P54.loss||document.hidden)return;p59Schedule();if(window.__opnHold===1){last=now;P54.next=0;return}
+ const live=!gxStill()||RP.on,target=p59Target(live,PH.on,MBid,MOBILE_GPU),interval=1000/target;
+ if(P59.target!==target){P59.target=target;P54.next=0;last=now-interval;}
+ if(P54.live!==live){P54.live=live;P54.next=0;GTQ.acc=GTQ.n=0;P55.slow=P55.good=0;P55.ms=16.67;resize()}
+ if(!P54.next)P54.next=now;
+ if(now+1.5<P54.next)return;
+ P54.next+=interval;if(P54.next<now-1.5){P55.miss+=Math.max(1,Math.floor((now-P54.next)/interval)+1);P54.next=now+interval}
+ {if(now>=P59.viewportAt){P59.viewportAt=now+250;P59.viewportChecks++;const z=vsz();if(z[0]!==RSZ.w||z[1]!==RSZ.h)resize()}}
+ const rawDt=Math.max(.001,(now-last)/1000);last=now;P54.frames++;if(!live)P59.menuFrames++;if(live)GTQ.upd(Math.min(.24,rawDt));
+ fpsSm+=(1/rawDt-fpsSm)*Math.min(1,rawDt*6);fpsT+=rawDt;if(fpsT>.2){fpsT=0;const fe=$('fps');if(fe)fe.textContent=Math.round(fpsSm)+' FPS'+(P56.active?' · GPU':'')}
+ const t0=performance.now();try{if(!PH.busy)frame(Math.min(.05,rawDt));FERR=0}catch(e){FERR++;console.warn('frame',e);if(FERR>=30){halted=true;showErr(e)}}finally{P55.work+=(performance.now()-t0-P55.work)*.1}
+}
 
 
 /* ================= UI ================= */
@@ -14419,7 +14469,7 @@ function chRainbow(m,ck){const u=m.userData;
 chApply();
 $('sDev').onclick=()=>devAsk('開発者パスワードを入力してください',c=>{if(c===null)return;const cc=String(c).trim();if(cc==='81045451919'){S.money=9999999999;save();moneyUI();toast('開発者コードを適用しました',2600)}else if(cc==='86728672'){S.cheatAl=S.cheatAl?0:1;chApply();CH9=false;FLYM=false;FLB.up=FLB.dn=0;if(S.cheatAl){if(!Array.isArray(S.own))S.own=[];if(!S.own.includes(7))S.own.push(7);S.car=7;try{swap(7)}catch(e){}}else if(S.car===7){try{swap(7)}catch(e){}}save();try{moneyUI()}catch(e){}try{setUI()}catch(e){}toast(S.cheatAl?'ぴの・セレナが出現しました(最高速度9999km/h・虹色に発光) ／ 最弱玉が∞になりました':'ぴの・セレナと最弱玉の無限を解除しました',3200)}else if(cc==='8672'&&G3.bcOpen)G3.bcOpen(cc);else{if(G3.admOpen)G3.admOpen(cc);else toast('パスワードが正しくありません')}});
 $('pR').onclick=()=>pause(false);$('pT').onclick=()=>{paused=false;startRace()};$('pM').onclick=toMenu;$('rR').onclick=startRace;$('rM').onclick=toMenu;
-function swap(ci,pv){ci=ci==null?S.car:ci;try{DMG.drop(me)}catch(e){}sc.remove(me.model);me.dump=false;me.soil=0;if((CS[ci]||{}).dump)dumpInit(me);me.cpn=!!(CS[ci]||{}).cn;me.roofT=0;me.roofA=0;me._rt=0;const t=pv||(S.own.includes(ci)?tnOf(ci):{sp:0,en:0});me.spec=specOf(ci,t);me.ti=ci;{const q_=CS[chVi(ci)]||CS[0];me.len=q_.L*.97;me.wid=q_.hw*2*.97}if(S.cheatAl&&ci===7){const z_=chSzV();me.szk=z_;me.len*=z_;me.wid*=z_;me.spec=chSzSpec(me.spec)}else me.szk=1;PLB=true;try{me.model=carModel(carCol(ci),chVi(ci),t.sp|0,chVi(ci)!==ci?Object.assign({},t,{bk:0}):t)}finally{PLB=false}sc.add(me.model);me.ck=null;if(!(CS[ci]||{}).chara){try{cockpitAdd(me)}catch(e){console.error('cockpit',e)}}try{stApply(me.model,t)}catch(e){}me.vp=plan(9.81*me.spec.g*.8*PL.c,me.spec.br*PL.dec,me.spec.vmax)}
+function swap(ci,pv){ci=ci==null?S.car:ci;try{DMG.drop(me)}catch(e){}sc.remove(me.model);p54Retire(me.model);me.dump=false;me.soil=0;if((CS[ci]||{}).dump)dumpInit(me);me.cpn=!!(CS[ci]||{}).cn;me.roofT=0;me.roofA=0;me._rt=0;const t=pv||(S.own.includes(ci)?tnOf(ci):{sp:0,en:0});me.spec=specOf(ci,t);me.ti=ci;{const q_=CS[chVi(ci)]||CS[0];me.len=q_.L*.97;me.wid=q_.hw*2*.97}if(S.cheatAl&&ci===7){const z_=chSzV();me.szk=z_;me.len*=z_;me.wid*=z_;me.spec=chSzSpec(me.spec)}else me.szk=1;PLB=true;try{me.model=carModel(carCol(ci),chVi(ci),t.sp|0,chVi(ci)!==ci?Object.assign({},t,{bk:0}):t)}finally{PLB=false}sc.add(me.model);me.ck=null;if(!(CS[ci]||{}).chara){try{cockpitAdd(me)}catch(e){console.error('cockpit',e)}}try{stApply(me.model,t)}catch(e){}me.vp=plan(9.81*me.spec.g*.8*PL.c,me.spec.br*PL.dec,me.spec.vmax)}
 const barsHTML=c=>[['SPEED',c.vmax/106],['ACCEL',c.la/12],['CORNER',c.g/1.5],['BRAKE',c.br/18]].map(x=>`<div><span>${x[0]}</span><i><u style="width:${clamp(x[1],0,1)*100}%"></u></i></div>`).join('');
 function tutUI(){const t=$('tutBox'),d=$('bDeal'),s=$('bStart'),g=$('bGar');if(!t||!d)return;const tt=S.tut|0,on=tt>=1&&tt<=6;t.style.display=on?'block':'none';d.classList.toggle('hl',tt===1||tt===2);if(g)g.classList.toggle('hl',tt===3);if(s)s.classList.toggle('hl',tt>=4);
  if(tt===1)t.innerHTML='<h3>🔰 はじめに</h3>最初の車は <b>マサダ・デミノ</b>。所持金 <b>Sc '+S.money.toLocaleString()+'</b> があるので、<b>DEALER</b> で好きな車を買ってみよう！<br>車のカスタムは <b>GARAGE</b> から。';
@@ -15020,17 +15070,18 @@ function vsz(){const r=$('c').getBoundingClientRect();let w=Math.round(r.width),
    走行中は60fpsを守るため動的解像度(GTQ.scale)で下げるが、下限を上げて粗くなりすぎないようにした */
 function gxStill(){let r=true;try{r=!(state==='race'||state==='count'||state==='grid'||state==='fin')}catch(e){return true}if(r)return true;try{if(PH&&PH.on)return true}catch(e){}try{if(paused)return true}catch(e){}return false}
 function resize(){const[w,h]=vsz();
- const dpr=Math.max(1,devicePixelRatio||1),st=gxStill(),q=S.q|0;GTQ.min=MOBILE_GPU?[.55,.6,.66][q]||.6:[.5,.62,.7][q]||.6;
+ const dpr=Math.max(1,devicePixelRatio||1),st=gxStill(),q=S.q|0;GTQ.min=MOBILE_GPU?[.5,.5,.5][q]||.5:[.5,.62,.7][q]||.6;
  let pr=MOBILE_GPU?(q>=2?Math.min(dpr,st?2:1.5):q===1?Math.min(dpr,st?1.7:1.3):Math.min(dpr,1.1))
    :(q>=2?Math.min(Math.max(dpr,st?2:1.25),st?3:2):q===1?Math.min(Math.max(dpr,1),st?2:1.4):1);
  pr*=st?Math.max(GTQ.scale,.9):GTQ.scale;
  {let mx=4096;try{const gl_=R.getContext();mx=Math.min(gl_.getParameter(gl_.MAX_RENDERBUFFER_SIZE)||4096,4096)}catch(e){}pr=Math.min(pr,mx/Math.max(w,h,1))}
  /* GFX3: スマホはメモリが限られるので、描画する画素の総数に上限(約250万画素)をかける。止まっている画面でも端末の画素の約2.5倍まで */
- if(MOBILE_GPU){pr=Math.min(pr,2.25,Math.sqrt(1.8e6/Math.max(1,w*h)))}
+ if(MOBILE_GPU){pr=Math.min(pr,2.25,Math.sqrt((st?1.2e6:1.05e6)/Math.max(1,w*h)))}
  // スマホも最大1.5xまで使い、1x固定による粗さを改善。遠景側の最適化でGPU負荷を抑える。
 
- RSZ={w,h,pr};R.setPixelRatio(pr);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();fx.width=w;fx.height=h}
-function resizeSoon(){resize();[60,150,300,600,1000].forEach(t=>setTimeout(resize,t))}
+ if(RSZ.w===w&&RSZ.h===h&&Math.abs(RSZ.pr-pr)<.025)return;
+ RSZ={w,h,pr};R.setPixelRatio(pr);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(fx.width!==w)fx.width=w;if(fx.height!==h)fx.height=h}
+function resizeSoon(){P59.viewportAt=0;resize();[60,150,300,600,1000].forEach(t=>setTimeout(resize,t))}
 function setUI(){try{const b2=$('sSZ');if(b2){b2.style.display=S.cheatAl?'':'none';b2.textContent='PINO SIZE  ×'+chSzV().toFixed(2)}}catch(e){}try{const b=$('sTR');if(b){b.style.display=S.cheatAl?'':'none';b.textContent='TRAFFIC  '+TRN[S.trD==null?2:S.trD]}}catch(e){}smkLbl();{const e=$('sMB');if(e)e.textContent='MOTION BLUR  '+(S.mbl===0?'OFF':'ON')}{const e=$('sRF');if(e)e.textContent='REFLECTION  '+(['OFF','MID','HIGH'][S.rfx==null?2:S.rfx])}{const e=$('sAC');if(e)e.textContent='ACCEL  '+(S.acm?'スワイプで調整':'押すと全開')}{const e=$('sHN');if(e)e.textContent='DRIVER  '+(S.hnd===0?'OFF':'ON')}$('sL').textContent='LAPS  '+S.laps;$('sQ').textContent='QUALITY  '+QN[S.q];$('sS').textContent='MUSIC  '+(S.bgm!==0?'ON':'OFF');$('sD').textContent='AI LEVEL  '+DN[S.diff];$('sV').textContent='NAVI VOICE  '+(S.nvv===0?'OFF':'ON');{const e=$('sDM');if(e)try{e.textContent='DAMAGE  '+DMG.label()}catch(_){e.textContent='DAMAGE'}}{const e=$('sCX');if(e)try{e.textContent='CRASH PHYSICS  '+(CRX.on?'ON':'OFF')}catch(_){e.textContent='CRASH PHYSICS'}}dl.castShadow=S.q>0;moneyUI()}
 $('sL').onclick=()=>{S.laps=LAPS[(LAPS.indexOf(S.laps)+1)%3]||3;setUI();save()};
 $('sSZ').onclick=()=>devAsk('ぴの・セレナの大きさ(倍率 0.1〜10。1=ふつう / 0.5=半分 / 2=2倍)',c=>{if(c===null)return;const t=String(c).replace(/[０-９]/g,x=>String.fromCharCode(x.charCodeAt(0)-65248)).replace(/[．。]/g,'.').replace(/[^\d.]/g,''),v=parseFloat(t);if(!(v>0)){toast('数字を入力してください',1600);return}chSzSet(v)},{type:'text',mode:'decimal',val:chSzV().toFixed(2)});
@@ -16103,12 +16154,12 @@ const SHC=(()=>{
   await net.put('club/idx/'+pid,p);await net.put('club/ux/'+me()+'/'+pid,1);prog(1);p.t=net.srv();st.idx[pid]=p;return pid}
  return{open,close,actCheck,css}})();
 window.SHCLUB=SHC;
-try{SHC.css();$('bClub').onclick=()=>SHC.open({});setTimeout(()=>SHC.actCheck(),4000);setInterval(()=>{if(state==='menu')SHC.actCheck()},120000)}catch(e){console.warn('club',e)}
+try{SHC.css();$('bClub').onclick=()=>SHC.open({});setTimeout(()=>SHC.actCheck(),4000);setInterval(()=>{if(state==='menu'&&!document.hidden)SHC.actCheck()},120000)}catch(e){console.warn('club',e)}
 
 
 $('nwBack').onclick=()=>{$('news').classList.remove('on');show('menu')};
 async function bcCheck(){
-  if(bcBusy)return;bcBusy=true;
+  if(document.hidden||bcBusy)return;bcBusy=true;
   try{
     const m=await net.get('broadcast/last');
     if(m&&m.id){
@@ -16283,7 +16334,7 @@ function admShow(){
   el.querySelector('#admL').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;
     if(b.dataset.a==='w'){e.stopPropagation();admWatch(b.dataset.rm)}
     else if(b.dataset.a==='t'){ADM.open[b.dataset.id]=!ADM.open[b.dataset.id];admRender()}};
-  admLoad();ADM.iv=setInterval(admLoad,8000)}
+  admLoad();ADM.iv=setInterval(()=>{if(!document.hidden)admLoad()},8000)}
 
 /* ---------- session (heartbeat / inbox) ---------- */
 function startSession(){
@@ -16297,7 +16348,7 @@ function startSession(){
     }catch(e){}
     hb();tickInbox();tickFriends();pushSync();taAuto();setTimeout(()=>{try{purgeMyOldRoom()}catch(e){}},4000);
   });
-  timers.push(setInterval(hb,15000),setInterval(()=>{if(ACC&&isRacing()!==lastRc)hb()},2000),setInterval(tickInbox,3000),setInterval(tickFriends,8000),setInterval(()=>{if(ACC)net.syncClock(ACC.code).catch(()=>{})},90000));
+  timers.push(setInterval(hb,15000),setInterval(()=>{if(ACC&&isRacing()!==lastRc)hb()},2000),setInterval(tickInbox,3000),setInterval(tickFriends,8000),setInterval(()=>{if(ACC&&!document.hidden)net.syncClock(ACC.code).catch(()=>{})},90000));
 }
 function stopSession(){JRQ.length=0;SESS=false;FRRM=[];FRB=null;FRW=null;DMS={};DMOPEN=null;timers.forEach(clearInterval);timers=[];REQS=[];FRS=[];INVQ=[];refreshBadge()}
 const isRacing=()=>(ONB&&ONB.spec)?false:!!ONB||state==='race'||state==='fin'||state==='count'||state==='grid';let lastRc=false;
@@ -16308,11 +16359,11 @@ function hb(){if(!ACC||document.hidden)return;lastRc=isRacing()||!!(SOLO&&SOLO.o
   net.heartbeat(ACC.code,lastRc?'race':'on',Object.assign(ex,psEx())).catch(()=>{});if(dirty)flushSave()}
 function goOff(){if(!ACC)return;try{fetch(net.base+'/pf/'+ACC.code+'.json',{method:'PATCH',body:JSON.stringify({st:'off',t:{'.sv':'timestamp'}}),keepalive:true})}catch(e){}
   try{if(SOLO&&SOLO.on){fetch(net.base+'/rooms/'+SOLO.id+'.json',{method:'DELETE',keepalive:true});try{SOLO.w&&SOLO.w.close()}catch(e){}SOLO=null}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(!ACC)return;if(document.hidden)goOff();else{hb();tickInbox();if(!PUSH_OK)pushSync()}});
+document.addEventListener('visibilitychange',()=>{if(!ACC)return;if(document.hidden)goOff();else{hb();tickInbox();tickFriends();if(!PUSH_OK)pushSync()}});
 addEventListener('pagehide',goOff);
 
 async function tickInbox(){
-  if(!ACC||inboxBusy)return;inboxBusy=true;
+  if(document.hidden||!ACC||inboxBusy)return;inboxBusy=true;
   try{
     const box=await net.inbox(ACC.code)||{},reqs=[];
     const newestRi={};for(const k of Object.keys(box)){const m=box[k];if(m&&m.ty==='ri'&&!m.ap&&m.f){const t=+m.t||0,o=newestRi[m.f];if(!o||t>o.t||(t===o.t&&k>o.k))newestRi[m.f]={k:k,t:t}}}
@@ -16378,7 +16429,7 @@ function frSt(f){
     return '🏁 走行中'+(cs?' · '+cs.n+(cs.dir?(f.rd?'（下り）':'（上り）'):''):'')+(cn?' · '+cn:'')+(f.rm?' · 観戦できます':'')}
   return 'ONLINE'+(car(f.c)?' · '+car(f.c):'')}
 async function tickFriends(){
-  if(!ACC||friBusy)return;friBusy=true;
+  if(document.hidden||!ACC||friBusy)return;friBusy=true;
   bcCheck();
   try{
     const fr=await net.friends(ACC.code)||{},ids=Object.keys(fr);
@@ -17375,7 +17426,7 @@ const DTH={},DTQ=[];let DTS=null;
 const dthKey=i=>i+':'+(carCol(i)>>>0)+':'+(S.own.includes(i)?JSON.stringify((S.tn||{})[i]||{}).length:0);
 function dthInit(){if(DTS)return DTS;const sc2=new T.Scene();sc2.add(new T.HemisphereLight(0xf2f5ff,0x3a3b40,.75));const d1=new T.DirectionalLight(0xffffff,1.25);d1.position.set(5,9,-6);sc2.add(d1);const d2=new T.DirectionalLight(0xdfe8ff,.55);d2.position.set(-6,4,5);sc2.add(d2);
  try{if(typeof DLE==='undefined'||!DLE)DLE=dlrEnv();sc2.environment=DLE}catch(e){}
- const W=880,H=550,rt=new T.WebGLRenderTarget(W,H,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,type:T.UnsignedByteType});rt.texture.encoding=T.sRGBEncoding;
+ const W=MOBILE_GPU?440:880,H=MOBILE_GPU?276:550,rt=new T.WebGLRenderTarget(W,H,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,type:T.UnsignedByteType});rt.texture.encoding=T.sRGBEncoding;
  DTS={sc:sc2,rt,W,H,cam:new T.PerspectiveCamera(22,W/H,.1,200),px:new Uint8Array(W*H*4)};return DTS}
 function dthMake(i){const D=dthInit(),m=carModel(carCol(i),i,0,S.own.includes(i)?tnOf(i):{sp:0,en:0});D.sc.add(m);m.updateMatrixWorld(true);
  try{const b=new T.Box3().setFromObject(m),c=b.getCenter(new T.Vector3()),z=b.getSize(new T.Vector3()),cam=D.cam;
@@ -17391,7 +17442,7 @@ function dthMake(i){const D=dthInit(),m=carModel(carCol(i),i,0,S.own.includes(i)
   ox.save();ox.translate(gx,gy);ox.scale(1,.16);const g=ox.createRadialGradient(0,0,0,0,0,o.width*.42);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(.7,'rgba(0,0,0,.25)');g.addColorStop(1,'rgba(0,0,0,0)');ox.fillStyle=g;ox.beginPath();ox.arc(0,0,o.width*.42,0,PI*2);ox.fill();ox.restore();
   ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(a,0,0,o.width,o.height);
   return o.toDataURL('image/jpeg',.86)}
- finally{D.sc.remove(m)}}
+ finally{D.sc.remove(m);p54Retire(m)}}
 function dthPump(){const e=$('dgrid');if(!e||!e.classList.contains('on')){DTQ.length=0;return}const i=DTQ.shift();if(i==null)return;const k=dthKey(i);
  if(!DTH[k]){try{DTH[k]=dthMake(i)}catch(er){console.warn('dth',er);DTH[k]='x'}}
  const ph=document.querySelector('#dgG [data-ph="'+i+'"]');if(ph&&DTH[k]!=='x'){const im=document.createElement('img');im.className='im';im.alt='';im.src=DTH[k];ph.replaceWith(im)}
@@ -19483,20 +19534,20 @@ GFX.apply=function(cols,t,w){
   GFX.stk=(nt?.42:t==='dusk'?.16:0)+(w==='rain'?.14:0);
   try{GXB.u.uNt.value=nt?1:(t==='dusk'||t==='dawn')?.35:0}catch(e){}
   GFX.rnI=w==='rain'?(it==='heavy'?1:it==='light'?.5:.75):0;
-  GFX.envDirty=true};
+  const key=[CUR,t,w,it,S.q].join('/');if(GFX.envKey!==key){GFX.envKey=key;GFX.envDirty=true}};
 GFX.envDirtyNow=()=>{GFX.envDirty=true};
 /* ---- 反射マップ: 実際のコースをHDRで撮って、粗さごとにぼかした環境マップに変換 ---- */
 function capture(){
  if(window.__DLR)return;
- const size=MOBILE_GPU?256:(S.q>=2?1024:512);
+ const size=MOBILE_GPU?128:(S.q>=2?512:256);
  const rt=new T.WebGLCubeRenderTarget(size,{type:GFX.hdr?T.HalfFloatType:T.UnsignedByteType,format:T.RGBAFormat,generateMipmaps:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
  const c6=new T.CubeCamera(1,4000,rt);c6.position.copy(cc.position);
  const ev=sc.environment;sc.environment=null;
  const sp=sky.position.clone();sky.position.copy(cc.position);
  let hm_=null;try{if(me&&me.model&&me.model.visible){hm_=me.model;hm_.visible=false}}catch(e){}
- try{skyU.uSD.value.copy(SD.set(GTS.x,GTS.y,GTS.z).normalize());c6.update(R,sc)}finally{sc.environment=ev;sky.position.copy(sp);if(hm_)hm_.visible=true}
+ const sa=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;try{skyU.uSD.value.copy(SD.set(GTS.x,GTS.y,GTS.z).normalize());c6.update(R,sc)}finally{R.shadowMap.autoUpdate=sa;sc.environment=ev;sky.position.copy(sp);if(hm_)hm_.visible=true}
  if(!GFX.pm)GFX.pm=new T.PMREMGenerator(R);
- const out=GFX.pm.fromCubemap(rt.texture);rt.dispose();
+ let out;try{out=GFX.pm.fromCubemap(rt.texture)}finally{rt.dispose()}
  const old=GFX.envRT;GFX.envRT=out;sc.environment=out.texture;if(old)old.dispose()}
 /* ---- ポストエフェクト ---- */
 const oc=new T.OrthographicCamera(-1,1,1,-1,0,1),qm=new T.Mesh(new T.PlaneGeometry(2,2),null),qs=new T.Scene();qm.frustumCulled=false;qs.add(qm);
@@ -19539,8 +19590,8 @@ function frame(scene,camera){
  const now=performance.now(),dt=Math.min(.1,Math.max(.001,(now-lastT)/1000));lastT=now;
  SD.set(GTS.x,GTS.y,GTS.z).normalize();skyU.uSD.value.copy(SD);
  if(GFX.envDirty){GFX.envDirty=false;try{capture()}catch(e){console.warn('env',e)}}
- R.setRenderTarget(RT.s);_r(scene,camera);
- const lite=GTQ.scale<.76;
+ R.setRenderTarget(RT.s);_r(scene,camera);P55.mainCalls=R.info.render.calls;P55.triangles=R.info.render.triangles;
+ const lite=GTQ.scale<.76||P55.tier>=2;
  const ndc=V3.copy(camera.position).addScaledVector(SD,1000);
  V3b.copy(ndc).applyMatrix4(camera.matrixWorldInverse);const front=V3b.z<-2;
  ndc.project(camera);
@@ -19560,9 +19611,9 @@ function frame(scene,camera){
  const stk=GFX.stk||0;if(stk>.01&&!lite){if(!RT.h1){RT.h1=mkRT(RT.a1.width,RT.a1.height);RT.h2=mkRT(RT.a1.width,RT.a1.height)}const su_=mS.uniforms;su_.tS.value=RT.a1.texture;su_.uD.value.set(2/RT.a1.width,0);pass(mS,RT.h1);su_.tS.value=RT.h1.texture;su_.uD.value.set(9/RT.a1.width,0);pass(mS,RT.h2)}
  blur(RT.a1,RT.a2,RT.a1.width,RT.a1.height);
  mD.uniforms.tS.value=RT.a1.texture;mD.uniforms.px.value.set(1/RT.a1.width,1/RT.a1.height);pass(mD,RT.b1);
- blur(RT.b1,RT.b2,RT.b1.width,RT.b1.height);
+ if(!MOBILE_GPU||!lite)blur(RT.b1,RT.b2,RT.b1.width,RT.b1.height);
  mD.uniforms.tS.value=RT.b1.texture;mD.uniforms.px.value.set(1/RT.b1.width,1/RT.b1.height);pass(mD,RT.c1);
- blur(RT.c1,RT.c2,RT.c1.width,RT.c1.height);
+ if(!MOBILE_GPU||!lite)blur(RT.c1,RT.c2,RT.c1.width,RT.c1.height);
  pass(mV,nv);
  const cu=mC.uniforms;
  cu.tS.value=RT.s.texture;cu.tB1.value=RT.a1.texture;cu.tB2.value=RT.b1.texture;cu.tB3.value=RT.c1.texture;cu.tG.value=RT.g.texture;cu.tV.value=nv.texture;
@@ -19584,7 +19635,7 @@ function frame(scene,camera){
      走っている場所の建物・木・道路・空がそのまま映る（以前はスタート地点で撮った景色）。
    ・濡れた路面：路面で折り返したカメラで実際のシーンを描き、水たまりは鏡のように、それ以外の濡れた路面はにじんで映る。
    ・SETTINGS「REFLECTION」：HIGH（車体＋路面）／MID（車体のみ）／OFF（従来どおり） */
-const RDX={face:-6,cube:null,ccam:null,pm:null,envT:null,model:null,saved:[],refl:null,rcam:new T.PerspectiveCamera(),roads:new Set(),dummy:null,on:false,
+const RDX={face:-6,cube:null,ccam:null,pm:null,envT:null,model:null,saved:[],refl:null,rcam:new T.PerspectiveCamera(),roads:new WeakSet(),dummy:null,on:false,
  U:{uRdRefl:{value:null},uRdMat:{value:new T.Matrix4()},uRdOn:{value:0},uRdH:{value:0},uRdWet:{value:0}},
  n:new T.Vector3(0,1,0),rw:new T.Vector3(),cw:new T.Vector3(),view:new T.Vector3(),la:new T.Vector3(),tg:new T.Vector3(),rot:new T.Matrix4(),pl:new T.Plane(),cp:new T.Vector4(),q:new T.Vector4(),sp:new T.Vector3()};
 window.__RDX=RDX;
@@ -19633,7 +19684,7 @@ RDX.lampT=0;RDX.lampSel=function(camera){const U_=RDX.LU,P=GTL.pts,nt=GTL.uNight
  U_.uLmN.value=m};
 /* 路面：濡れたときに平面反射を合成（水たまりは鏡、それ以外はにじむ） */
 function rdxRoad(m){
- if(!m||RDX.roads.has(m)||!m.isMeshStandardMaterial)return;RDX.roads.add(m);
+ if(!m||RDX.roads.has(m)||!m.isMeshStandardMaterial)return;RDX.roads.add(m);m.userData.p56Road=true;
  const prev=m.onBeforeCompile,pk=m.customProgramCacheKey?m.customProgramCacheKey():'';
  m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);Object.assign(sh.uniforms,RDX.U,RDX.LU);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRdW;').replace('#include <project_vertex>','#include <project_vertex>\nvRdW=(modelMatrix*vec4(transformed,1.)).xyz;');
@@ -19698,6 +19749,9 @@ function rdxPaint(m){
  m.customProgramCacheKey=()=>pk+'|rdxP2';m.needsUpdate=true}
 /* 車（自分の車＋周りの車）の材質へ動的な反射を割り当てる */
 RDX.mset=new Set();RDX.models=new Set();
+function p54RdxPrune(){const current=new Set(cars.filter(c=>c&&c.model&&c.model.parent).map(c=>c.model));if(me&&me.model&&me.model.parent)current.add(me.model);
+ let changed=false;for(const o of RDX.models)if(!current.has(o)){changed=true;break}if(!changed)return;
+ rdxApplyCar(null);if(RDX.envT&&me&&me.model&&RDX.lvl())rdxApplyCar(me.model)}
 function rdxApplyModel(model){
  if(!model||!RDX.envT||RDX.models.has(model))return;RDX.models.add(model);
  model.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{
@@ -19708,22 +19762,22 @@ function rdxApplyCar(model){
  try{for(const c of cars)if(c&&c.model)rdxApplyModel(c.model)}catch(e){}}
 function rdxCube(){
  const lv=RDX.lvl(),mob=MOBILE_GPU;
- if(!RDX.cube){const size=256;
+ if(!RDX.cube){const size=mob?128:256;
   RDX.cube=new T.WebGLCubeRenderTarget(size,{type:GFX.hdr?T.HalfFloatType:T.UnsignedByteType,format:T.RGBAFormat,generateMipmaps:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
   RDX.ccam=new T.CubeCamera(.3,3000,RDX.cube);RDX.face=-6}
  const cam=RDX.ccam;cam.position.set(me.x,(me.model?me.model.position.y:me.y)+.75,me.z);cam.updateMatrixWorld(true);
- const n=RDX.face<0?6:(mob||lv<2?1:2);if(RDX.face<0)RDX.face=0;
+ const n=mob?1:(RDX.face<0?6:(lv<2?1:2));if(RDX.face<0)RDX.face=0;
  const hid=me.model,hv=hid.visible;hid.visible=false;
  const sp=RDX.sp.copy(sky.position);sky.position.copy(cam.position);
  const sa=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;
- try{for(let k=0;k<n;k++){R.setRenderTarget(RDX.cube,RDX.face);_r(sc,cam.children[RDX.face]);RDX.face=(RDX.face+1)%6;
+ try{for(let k=0;k<n;k++){R.setRenderTarget(RDX.cube,RDX.face);_r(sc,cam.children[RDX.face]);P54.faces++;RDX.face=(RDX.face+1)%6;
    if(RDX.face===0){const out=rdxPm().fromCubemap(RDX.cube.texture);if(RDX.envT!==out.texture){RDX.envT=out.texture;rdxApplyCar(me.model)}}}}
  finally{R.setRenderTarget(null);R.shadowMap.autoUpdate=sa;sky.position.copy(sp);hid.visible=hv}}
 function rdxPlanar(camera){
  const U_=RDX.U;U_.uRdOn.value=0;
  const wet=U_.uRdWet.value;
  if(RDX.lvl()<2||wet<.03)return;
- R.getDrawingBufferSize(SZ);const k=MOBILE_GPU?.38:.5,w=Math.max(64,(SZ.x*k)|0),h=Math.max(64,(SZ.y*k)|0);
+ R.getDrawingBufferSize(SZ);const k=MOBILE_GPU?.25:.5,w=Math.max(64,(SZ.x*k)|0),h=Math.max(64,(SZ.y*k)|0);
  if(!RDX.refl)RDX.refl=new T.WebGLRenderTarget(w,h,{type:GFX.hdr?T.HalfFloatType:T.UnsignedByteType,format:T.RGBAFormat,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,generateMipmaps:true});
  else if(RDX.refl.width!==w||RDX.refl.height!==h)RDX.refl.setSize(w,h);
  const hgt=(me.model?me.model.position.y:me.y)+.01;
@@ -19746,21 +19800,40 @@ function rdxPlanar(camera){
  const sp=RDX.sp.copy(sky.position);sky.position.copy(rc.position);
  const sa=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;
  U_.uRdRefl.value=RDX.dummy;
- try{R.setRenderTarget(RDX.refl);R.clear();_r(sc,rc)}finally{R.setRenderTarget(null);R.shadowMap.autoUpdate=sa;sky.position.copy(sp)}
+ try{R.setRenderTarget(RDX.refl);R.clear();_r(sc,rc);P54.planar++}finally{R.setRenderTarget(null);R.shadowMap.autoUpdate=sa;sky.position.copy(sp)}
  U_.uRdRefl.value=RDX.refl.texture;U_.uRdOn.value=1;U_.uRdH.value=hgt}
 RDX.tick=function(camera){
  const lv=RDX.lvl(),live=me&&me.model&&(state==='race'||state==='count'||state==='grid'||state==='fin');
  RDX.fr=(RDX.fr||0)+1;if(RDX.fr%60===1)rdxRoadsScan();
  try{RDX.U.uRdWet.value=GXF.u.uWet.value}catch(e){}
  try{RDX.lampSel(camera)}catch(e){RDX.LU.uLmN.value=0}
- if(!lv||!live){RDX.U.uRdOn.value=0;if(RDX.saved.length&&(!lv))rdxApplyCar(null);return}
- if(RDX.envT&&(me.model!==RDX.model||RDX.fr%30===2))rdxApplyCar(me.model);
- rdxCube();
- rdxPlanar(camera)};
+ if(!lv||!live){RDX.U.uRdOn.value=0;RDX.planeT=0;if(RDX.saved.length)rdxApplyCar(null);return}
+ if(me.model!==RDX.model||RDX.fr%30===2){p54RdxPrune();if(RDX.envT)rdxApplyCar(me.model)}
+ const now=performance.now(),tier=P55.tier,wet=lv>=2&&RDX.U.uRdWet.value>=.03;
+ if(!wet){RDX.U.uRdOn.value=0;RDX.planeT=0}
+ const ci=MOBILE_GPU?[75,95,135,200][tier]:[33,50,75,120][tier];
+ const pi=MOBILE_GPU?[66,85,120,170][tier]:[33,50,75,100][tier];
+ const cubeDue=now-(RDX.cubeT||0)>=ci,planeDue=wet&&now-(RDX.planeT||0)>=pi;
+ if(GFX.envDirty)return; // avoid competing with static environment capture
+ if(cubeDue&&(!planeDue||now-(RDX.cubeT||0)>=ci*1.6)) {RDX.cubeT=now;rdxCube();P55.aux++;P55.auxFrame=true}
+ else if(planeDue){RDX.planeT=now;rdxPlanar(camera);P55.aux++;P55.auxFrame=true}
+};
 
 R.render=function(scene,camera){
  if(scene!==sc||R.getRenderTarget()!==null)return _r(scene,camera);
+ const can56=P56.want&&P56.ready&&P56.gpu&&!PH.on&&!PH.shot&&!RP.on&&['grid','count','race','fin'].includes(state);
+ if(can56){try{
+   if(!P56.active||P56.frames%60===0)rdxRoadsScan();
+   // Tag car materials independently of the old WebGL reflection capture.
+   if(!P56.active||P56.frames%60===0){for(const c of [me,...cars])if(c&&c.model)c.model.traverse(o=>{if(o.isMesh&&o.material){o.userData.p57CarObject=true;for(const m of (Array.isArray(o.material)?o.material:[o.material]))if(m.isMeshStandardMaterial&&!m.userData.tire&&!/tire|tyre|rubber/i.test(m.name||'')){m.userData.p57Car=true;}}});}
+   if(!P56.active){disposeRT();GFX.w0=GFX.h0=0;if(RDX.refl){RDX.refl.dispose();RDX.refl=null;RDX.U.uRdOn.value=0}}
+   const a=v=>[v.x,v.y,v.z];const res=P56.gpu.render(scene,camera,{w:RSZ.w,h:RSZ.h,pr:RSZ.pr,quality:S.q,exposure:R.toneMappingExposure,reflection:RDX.lvl(),tier:P55.tier,frameMs:P55.ms,car:me&&me.model,carPos:me&&me.model?[me.x,me.model.position.y+.75,me.z]:null,bloom:GFX.bloom,threshold:GFX.thr,time:GFX.t,weather:GFX.w,sun:a(SD.set(GTS.x,GTS.y,GTS.z).normalize()),sunColor:a(SCL),sunStrength:skyU.uSI.value,zenith:a(skyU.uZ.value),middle:a(skyU.uM.value),horizon:a(skyU.uH.value),clock:GTU.uTime.value,snow:GTU.uSnow.value,wet:GTU.uWet.value,wind:GTU.uWind.value,cloudNoise:gxNT.image,cloudCover:skyU.uCv.value,cloudDensity:skyU.uCd.value,cloudIntensity:skyU.uCi.value,cloudOpacity:skyU.uCo.value,cloudAmbient:a(skyU.uCA.value)});
+   P56.active=true;P56.frames++;if(performance.now()-P58.last>=1000){P58.last=performance.now();P58.samples.push({fps:Math.round(fpsSm),frameMs:+P55.ms.toFixed(2),scale:+GTQ.scale.toFixed(3),tier:P55.tier,...P56.gpu.stats});if(P58.samples.length>120)P58.samples.shift();}P55.mainCalls=res.drawCalls;P55.triangles=res.triangles;return;
+ }catch(e){p56Fail(e);GFX.envDirty=true;}}
+ if(P56.active){P56.active=false;try{P56.gpu&&P56.gpu.release()}catch(e){p56Fail(e)}GFX.envDirty=true;RDX.cubeT=RDX.planeT=0;}
+ P55.auxFrame=false;
  try{RDX.tick(camera)}catch(e){console.warn('rdx',e);try{RDX.U.uRdOn.value=0}catch(_){}}
+ if(MOBILE_GPU){const now=performance.now(),iv=[33,42,55,66][P55.tier];R.shadowMap.autoUpdate=PH.on||now-P54.shadow>=iv&&(!P55.auxFrame||now-P54.shadow>=iv*2);if(R.shadowMap.autoUpdate)P54.shadow=now}
   skyU.uT.value=performance.now()/1000;
  if(!GFX.on){if(GFX.envDirty){GFX.envDirty=false;try{capture()}catch(e){console.warn('env',e)}}return _r(scene,camera)}
  try{frame(scene,camera)}catch(e){off(e&&e.message||e);return _r(scene,camera)}};
@@ -19773,7 +19846,7 @@ GTR.tick=function(dt){_tick.call(GTR,dt);if(!GFX.treeShadow||GTQ.scale<.8)return
 })();
 
 try{window.__op3d={T,CS,mk:(ci,col)=>carModel(col,ci,0,null)}}catch(e){console.warn('op3d api',e)}
-wxInit();setUI();resize();buildRace();show('menu');requestAnimationFrame(loop);await stage(99,'最終準備中');try{G3.boot&&G3.boot()}catch(e){console.warn(e)}}
+wxInit();setUI();resize();buildRace();show('menu');P59.started=true;p59Schedule();await stage(99,'最終準備中');try{G3.boot&&G3.boot()}catch(e){console.warn(e)}}
 })();
 </script><script>
 /* GRID: 「P1 / 8 · 3 LAPS · コース · 天候」の1行を、ホーム画面風のタイルに並べ替える(元の文字列はそのまま gridT に入る) */
@@ -19825,7 +19898,7 @@ function mkSnd(SH,NS){let AC=null,MG,NB,EN,WN,ri=0;
   const A=window.__op3d;if(!A||!A.T||!A.mk)return null;
   const T=A.T,cv=o.querySelector('.opc'),cut=o.querySelector('.opCut');if(!cv)return null;
   const mob=navigator.maxTouchPoints>0||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  let R2;try{R2=new T.WebGLRenderer({canvas:cv,antialias:!mob,alpha:false,powerPreference:'high-performance'})}catch(e){return null}
+  let R2;try{R2=new T.WebGLRenderer({canvas:cv,antialias:!mob,alpha:false,powerPreference:mob?'default':'high-performance'})}catch(e){return null}
   if(!R2||!R2.getContext||!R2.getContext())return null;
   R2.outputEncoding=T.sRGBEncoding;R2.toneMapping=T.ACESFilmicToneMapping;R2.toneMappingExposure=.4;R2.shadowMap.enabled=false;
   let PR=Math.min(window.devicePixelRatio||1,mob?1.75:2),W=0,H=0,dead=false,raf=0,fails=0,envRT=null,logoOn=false;
@@ -19953,6 +20026,7 @@ function mkSnd(SH,NS){let AC=null,MG,NB,EN,WN,ri=0;
 
   function frame(now){
    if(dead)return;raf=requestAnimationFrame(frame);
+   if(document.hidden){last=now;return}
    try{
     const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;tt=(now-T0)/1000-TI;
     {const w=o.clientWidth||innerWidth,h=o.clientHeight||innerHeight;if(w!==W||h!==H){W=w;H=h;R2.setPixelRatio(PR);R2.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}}
