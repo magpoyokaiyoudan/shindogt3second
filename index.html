@@ -18,6 +18,9 @@ var st=d.createElement('style');st.textContent='html #ld{background-image:url('+
 html,body{margin:0;height:100%;background:#0c0c0d;color:#eee;font-family:var(--f);overflow:hidden}
 #c,#fx{position:fixed;inset:0;width:100%;height:100%;display:block}
 #fx{pointer-events:none}
+#raceTags{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#raceTags canvas{position:absolute;left:0;top:0;transform-origin:50% 100%}
+body.ph.dsl #raceTags{display:none}
 .ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(10,10,11,.7);z-index:20;text-align:center;padding:16px}
 .ov.on{display:flex}
 .ov.clear{background:linear-gradient(transparent 35%,rgba(0,0,0,.85));justify-content:flex-end;padding-bottom:max(24px,env(safe-area-inset-bottom))}
@@ -694,7 +697,7 @@ window.__ldHook=function(pc){lastP=pc;if(!built)return;var f=Math.max(0,Math.min
 </script>
 
 
-<canvas id="c"></canvas><canvas id="fx"></canvas>
+<canvas id="c"></canvas><canvas id="fx"></canvas><div id="raceTags" aria-hidden="true"></div>
 <div id="fps">0 FPS</div>
 <div id="hud"><div id="vig"></div><div id="csign"><canvas id="csc2" width="240" height="240"></canvas><canvas id="csc" width="240" height="240"></canvas><div id="cst"></div><div id="onw">⚠ 対向車注意！</div></div>
 <div id="lc"><canvas id="mm" width="150" height="120"></canvas><div id="pos"><small>POSITION</small>P<b id="pB">1</b><span id="pN">/8</span></div><div id="st"></div></div>
@@ -12656,6 +12659,36 @@ window.RDS=(()=>{const N=1500,TX=[],PS=[],clamp_=(v,a,b)=>v<a?a:v>b?b:v,R_=(a,b)
     p.m.opacity=a;p.m.color.setRGB(v,v,v*1.02);p.m.rotation+=p.rs*dt;
     p.sp.position.set(p.x,p.y+p.size*p.lift,p.z);p.sp.scale.set(p.size*p.ax,p.size*p.ay,1)}}}})();
 const fx=$('fx'),fxc=fx.getContext('2d');
+const tagLayer = $('raceTags');
+const carTags = new Map();
+function placeCarTag(car, x, y, rank, name, scale, highlight) {
+  let tag = carTags.get(car);
+  if (!tag) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 320;
+    canvas.height = 40;
+    tagLayer.appendChild(canvas);
+    tag = {canvas};
+    carTags.set(car, tag);
+  }
+  if (tag.rank !== rank || tag.name !== name || tag.highlight !== highlight) {
+    const ctx = tag.canvas.getContext('2d');
+    ctx.clearRect(0, 0, 320, 40);
+    gtTag(ctx, 160, 40, rank, name, 2, highlight);
+    Object.assign(tag, {rank, name, highlight});
+  }
+  tag.canvas.style.transform = 'translate(' + (x-160) + 'px,' + (y-40) + 'px) scale(' + scale/2 + ')';
+  tag.visible = true;
+}
+function finishCarTags() {
+  for (const [car, tag] of carTags) {
+    if (tag.visible) tag.visible = false;
+    else {
+      tag.canvas.remove();
+      carTags.delete(car);
+    }
+  }
+}
 const mmB=document.createElement('canvas');mmB.width=150;mmB.height=120;let MM;
 function mmBuild(){const x=mmB.getContext('2d');x.clearRect(0,0,150,120);let a=1e9,b=-1e9,c=1e9,d=-1e9;P.forEach(p=>{a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.z);d=Math.max(d,p.z)});
  const s=Math.min(130/(b-a),100/(d-c)),ox=(150-(b-a)*s)/2-a*s,oz=(120-(d-c)*s)/2-c*s;MM={s,ox,oz};x.strokeStyle='#ccc';x.lineWidth=3;x.beginPath();P.forEach((p,i)=>{const X=p.x*s+ox,Z=p.z*s+oz;i?x.lineTo(X,Z):x.moveTo(X,Z)});if(!PT)x.closePath();x.stroke()}
@@ -13123,8 +13156,8 @@ try{smkUpd(adv)}catch(e){console.warn('smk',e)}
 function rpRank(i,c){const a=RP.rk&&RP.rk[i];if(!a||!a.length)return c.rank||0;return a[clamp(Math.round(RP.pt*RP.hz),0,a.length-1)]||c.rank||0}
 function rpLabels(){const w=fx.width,h=fx.height;fxc.clearRect(0,0,w,h);fxc.font='700 13px Helvetica,Arial,sans-serif';fxc.textAlign='center';fxc.lineWidth=3;fxc.strokeStyle='rgba(0,0,0,.7)';
  cars.forEach((c,i)=>{const o=rpPose(i,RP.pt),dx=o.x-cam.position.x,dz=o.z-cam.position.z;if(dx*dx+dz*dz>40000)return;const q=CS[ckTi(c)]||CS[0];
-  rpV.set(o.x,o.y+(q.rh||1.4)+.5,o.z).project(cam);if(rpV.z>=1)return;const X=(rpV.x*.5+.5)*w,Y=(-rpV.y*.5+.5)*h;if(X<-60||X>w+60||Y<-20||Y>h+20)return;
-  gtTag(fxc,X,Y,rpRank(i,c),c.name,Math.max(.8,fx.width/Math.max(320,innerWidth))*clamp(1.15-Math.sqrt(dx*dx+dz*dz)/200,.62,1.05),i===RP.tgt)})}
+  rpV.set(o.x,o.y+(q.rh||1.4)+.5,o.z).project(cam);if(!(rpV.z>=-1&&rpV.z<1))return;const X=(rpV.x*.5+.5)*w,Y=(-rpV.y*.5+.5)*h;if(X<-60||X>w+60||Y<-20||Y>h+20)return;
+  placeCarTag(c,X,Y,rpRank(i,c),c.name,Math.max(.8,fx.width/Math.max(320,innerWidth))*clamp(1.15-Math.sqrt(dx*dx+dz*dz)/200,.62,1.05),i===RP.tgt)});finishCarTags()}
 function rpFrame(dt){rpUpd(dt);sky.position.copy(cam.position);wxFx(dt,RP.lx,RP.ly,RP.lz,null);try{WIP.upd(dt)}catch(e){}dl.position.set(RP.lx+GTS.x,RP.ly+GTS.y,RP.lz+GTS.z);dl.target.position.set(RP.lx,RP.ly,RP.lz);GTR.tick(dt);GTK.upd();R.render(sc,cam);rpLabels();audio(dt)}
 $('rRp').onclick=rpStart;$('rpExit').onclick=rpStop;$('rpPlay').onclick=rpTogglePlay;$('rpCam').onclick=rpNextCam;$('rpCar').onclick=rpNextCar;
 $('rpSpd').onclick=()=>{RP.speed=RPSPD[(RPSPD.indexOf(RP.speed)+1)%RPSPD.length];rpUI()};
@@ -13151,7 +13184,7 @@ function frame(dt){
   if(TRF.length&&state!=='race'&&state!=='fin')trfUpd(raceT);
  ghostUpd((paused||TUTZ)?0:dt);updVisual((paused||TUTZ)?0:dt);try{DMG.upd((paused||TUTZ)?0:dt)}catch(e){console.warn('dmg',e)}hzUpd();updCam(dt);if(DKM&&G3.dkCam)try{G3.dkCam(dt)}catch(e){console.warn('dkCam',e)}mobileShadowCull(dt);
  sky.position.copy(cam.position);wxFx(dt,me.x,me.y,me.z,me.th);try{WIP.upd(dt)}catch(e){}{const pc=PH.on?phCar():me;dl.position.set(pc.x+GTS.x,pc.y+GTS.y,pc.z+GTS.z);dl.target.position.set(pc.x,pc.y,pc.z)}
- GTR.tick(dt);GTK.upd();R.render(sc,cam);try{RWG.post((paused||TUTZ)?0:dt)}catch(e){console.warn('rwg',e)}if(PH.shot)phCapture();speedFx();if(G3.draw)G3.draw();if(document.body.classList.contains('race'))hudUpd();audio(dt)}
+ GTR.tick(dt);GTK.upd();R.render(sc,cam);try{RWG.post((paused||TUTZ)?0:dt)}catch(e){console.warn('rwg',e)}if(PH.shot)phCapture();speedFx();if(G3.draw)G3.draw();finishCarTags();if(document.body.classList.contains('race'))hudUpd();audio(dt)}
 var FERR=0;let last=performance.now(),halted=false,fpsSm=60,fpsT=0;
 function loop(now){if(halted)return;requestAnimationFrame(loop);if(window.__opnHold===1){last=now;return}{const z=vsz();if(z[0]!==RSZ.w||z[1]!==RSZ.h)resize()}
  const rawDt=(now-last)/1000;
@@ -17150,9 +17183,9 @@ function onDraw(){
   for(const c of cars){
     if(!c.model||(c===me&&!sp))continue;
     const dx=c.x-cam.position.x,dz=c.z-cam.position.z,d2=dx*dx+dz*dz;if(d2>90000)continue;
-    v.set(c.x,c.y+1.9,c.z).project(cam);if(v.z>=1)continue;
+    v.set(c.x,c.y+1.9,c.z).project(cam);if(!(v.z>=-1&&v.z<1))continue;
     const X=(v.x*.5+.5)*w,Y=(-v.y*.5+.5)*h;if(X<-60||X>w+60||Y<-20||Y>h+20)continue;
-    gtTag(fxc,X,Y,c.rank||0,c.name||'PLAYER',sc_*clamp(1.15-Math.sqrt(d2)/260,.62,1.05),sp&&c===me);
+    placeCarTag(c,X,Y,c.rank||0,c.name||'PLAYER',sc_*clamp(1.15-Math.sqrt(d2)/260,.62,1.05),sp&&c===me);
   }
 }
 function specPick(i){if(!SPC||!cars[i])return;SPC.auto=0;SPC.idx=i;me=cars[i];camYaw=me.th;SPC.fix=null}
