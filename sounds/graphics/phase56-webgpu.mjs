@@ -154,7 +154,7 @@ export async function createPhase56(legacyCanvas, options={}) {
   return true;
  }
  function drawMain(cfg){
-  const useBloom=cfg.quality>0&&cfg.tier<2&&(!options.mobile||(cfg.tier===0&&epoch>90&&drawMs<10&&number(cfg.frameMs,100)<18))&&number(cfg.bloom,0)>.01;
+  const useBloom=cfg.quality>0&&number(cfg.bloom,0)>.01&&(cfg.qualityLock||(cfg.tier<2&&(!options.mobile||(cfg.tier===0&&epoch>90&&drawMs<10&&number(cfg.frameMs,100)<18))));
   if(useBloom){lastBloomFrame=epoch;if(!post){scenePass=tsl.pass(scene,camera,{samples:0});const c=scenePass.getTextureNode('output');bloomPass=bloom(c,.4,.35,1.3);post=new N.PostProcessing(r,c.add(bloomPass));}bloomPass.strength.value=number(cfg.bloom,.4);bloomPass.threshold.value=number(cfg.threshold,1.3);post.render();}else{if(post&&epoch-lastBloomFrame>180){post.dispose();scenePass.dispose();bloomPass.dispose();post=scenePass=bloomPass=null;}r.render(scene,camera);}stats.bloom=useBloom;
  }
  function show(){if(active)return;active=true;canvas.style.display='block';legacyCanvas.style.visibility='hidden'}

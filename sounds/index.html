@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="gt3-optimization" content="phase60-quality-hud-fix"><title>神道 -Shindo-</title>
+<meta name="gt3-optimization" content="phase61-tags-240fps"><title>神道 -Shindo-</title>
 <link rel="manifest" href="manifest.webmanifest">
 <script>/* ロード画面の背景: 3種類(いろは坂の夜景・いろは坂の紅葉・首都高の夜景)からランダムに選ぶ。横画面=loading-h*, 縦画面=loading-v* */
 (function(){var n=Math.floor(Math.random()*3),sx=n?String(n+1):'',h='loading-h'+sx+'.jpg',v='loading-v'+sx+'.jpg',d=document,hd=d.head;
@@ -946,6 +946,8 @@ const CITYG=ctex(128,128,(x,w,h)=>{x.fillStyle='#4a4c50';x.fillRect(0,0,w,h);for
 const ground=new T.Mesh(new T.PlaneGeometry(7000,7000).rotateX(-PI/2),new T.MeshStandardMaterial({map:gT,roughness:1}));ground.position.y=-.2;ground.receiveShadow=true;sc.add(ground);
 /* ===== GT3-GFX: 樹木キット(杉・広葉樹・紅葉・松・草・岩) ===== */
 const GTQ={scale:1,lod:1,acc:0,n:0,good:0,min:.82};
+// Phase62: mobile image quality is fixed; FPS is allowed to vary.
+const P62_LOCK=MOBILE_GPU;
 const P54={next:0,live:false,loss:false,shadow:0,faces:0,planar:0,frames:0,retired:new Set(),timer:0};
 // Phase55: adapt secondary work before reducing the main image resolution.
 const P55={tier:0,ms:16.67,work:0,good:0,slow:0,since:0,aux:0,mainCalls:0,triangles:0,miss:0,hud:0,shadowState:new WeakMap(),contextRecoveries:0};
@@ -958,7 +960,10 @@ function p56Disable(){P56.generation++;P56.want=P56.loading=P56.ready=P56.active
 const P58={samples:[],last:0};
 // Phase59: preserve race frame target; cut work that cannot be seen or heard.
 const P59={started:false,raf:0,viewportAt:0,viewportChecks:0,target:60,hiddenStops:0,audioSuspends:0,audioResume:null,hiddenSince:0,hiddenMs:0,menuFrames:0};
-function p59Target(live,photo,screenId,mobile){if(live||photo||!mobile)return 60;return ['settings','modesel','carsel','crs','lps','gsel','dsel','dpick','dgrid'].includes(screenId)?20:30}
+// Phase61: touchscreen Windows PCs remain eligible for high refresh rates.
+const P61_MOBILE=/Android|iPhone|iPad|iPod|Windows Phone|Mobile/i.test(navigator.userAgent)||(/Mac/i.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
+function p59Target(live,photo,screenId,mobile){if(!mobile)return live&&!photo?240:60;if(live||photo)return 60;return ['settings','modesel','carsel','crs','lps','gsel','dsel','dpick','dgrid'].includes(screenId)?20:30}
+function p61Due(now,interval){const epsilon=Math.min(1.5,interval*.16);if(!P54.next)P54.next=now;if(now+epsilon<P54.next)return false;P54.next+=interval;if(P54.next<now-epsilon){const skipped=Math.floor((now-P54.next)/interval)+1;P55.miss+=skipped;P54.next+=skipped*interval;}return true;}
 function p59Schedule(){if(P59.started&&!P59.raf&&!document.hidden&&!halted&&!P54.loss)P59.raf=requestAnimationFrame(loop)}
 function p59Visibility(){
  if(!P59.started)return;
@@ -970,17 +975,19 @@ document.addEventListener('visibilitychange',p59Visibility);
 for(const ev of ['pointerdown','touchend','keydown'])document.addEventListener(ev,p59ResumeAudio,{passive:true});
 function p59Stats(){return {target:P59.target,viewportChecks:P59.viewportChecks,hiddenStops:P59.hiddenStops,hiddenMs:Math.round(P59.hiddenMs+(P59.hiddenSince?performance.now()-P59.hiddenSince:0)),audioSuspends:P59.audioSuspends,menuFrames:P59.menuFrames}};
 window.__phase59=()=>({...window.__phase58(),power:p59Stats()});
+window.__phase62=()=>({...window.__phase59(),qualityLocked:P62_LOCK,viewport:{...RSZ},lod:GTQ.lod,drawWidth:R.domElement.width,drawHeight:R.domElement.height});
 window.__phase58=window.__phase57=window.__phase56=()=>({requested:P56.want,ready:P56.ready,backend:P56.active?'WebGPU':'WebGL',error:P56.error,fps:Math.round(fpsSm),quality:S.q,scale:GTQ.scale,stats:P56.gpu?P56.gpu.stats:null,legacy:window.__phase55()});
-$('sGPU56').onclick=()=>P56.want?p56Disable():p56Enable();$('gpu58Report').onclick=()=>{const data={version:'Phase59',snapshot:window.__phase59(),samples:P58.samples};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='shindo-phase59-diagnostics.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)};p56Ui();
+$('sGPU56').onclick=()=>P56.want?p56Disable():p56Enable();$('gpu58Report').onclick=()=>{const data={version:'Phase62',snapshot:window.__phase62(),samples:P58.samples};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='shindo-phase62-diagnostics.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)};p56Ui();
 if(new URLSearchParams(location.search).get('webgpu')==='1')p56Enable();
 
 function p55Budget(dt){
  if(!(dt>0)||dt>.25)return;const now=performance.now();P55.ms+=(dt*1000-P55.ms)*.08;
+ if(P62_LOCK){GTQ.scale=GTQ.lod=GTQ.min=1;P55.tier=P55.slow=P55.good=0;return;}
  if(P55.ms>19.8){P55.slow++;P55.good=0}else if(P55.ms<17.2&&P55.work<11.5){P55.good++;P55.slow=0}else{P55.slow=Math.max(0,P55.slow-1);P55.good=0}
  if(P55.slow>=28&&now-P55.since>950){P55.slow=0;P55.since=now;if(P55.tier<3){P55.tier++;GTQ.lod=[1,.92,.82,.72][P55.tier]}else if(GTQ.scale>GTQ.min+.001){GTQ.scale=Math.max(GTQ.min,GTQ.scale-.035);resize()}}
  else if(P55.good>=160&&now-P55.since>3600){P55.good=0;P55.since=now;if(GTQ.scale<.999){GTQ.scale=Math.min(1,GTQ.scale+.03);resize()}else if(P55.tier>0){P55.tier--;GTQ.lod=[1,.92,.82,.72][P55.tier]}}
 }
-window.__phase55=()=>({...window.__phase54(),tier:P55.tier,frameMs:+P55.ms.toFixed(2),cpuSubmitMs:+P55.work.toFixed(2),mainDrawCalls:P55.mainCalls,mainTriangles:P55.triangles,missedFrames:P55.miss,auxiliaryPasses:P55.aux,displayTarget:60});
+window.__phase55=()=>({...window.__phase54(),tier:P55.tier,frameMs:+P55.ms.toFixed(2),cpuSubmitMs:+P55.work.toFixed(2),mainDrawCalls:P55.mainCalls,mainTriangles:P55.triangles,missedFrames:P55.miss,auxiliaryPasses:P55.aux,displayTarget:P59.target,qualityBudgetFPS:60});
 // Expose read-only snapshots for device testing, no extra rendering context.
 window.__phase54=()=>({backend:'WebGL',webgpuAvailable:!!navigator.gpu,fps:Math.round(fpsSm),scale:GTQ.scale,reflectionFaces:P54.faces,planarPasses:P54.planar,frames:P54.frames,contextLost:P54.loss,geometries:R.info.memory.geometries,textures:R.info.memory.textures,programs:R.info.programs?R.info.programs.length:0});
 // Retire detached meshes without destroying resources shared with visible cars or cached templates.
@@ -12910,7 +12917,7 @@ function specCam(dt){
  else if(k===7){rpDrone(dt,SPC);cam.fov=asp<1?72:60}
  else{const d=7.4+v*.022;cam.position.set(c.x-cy*d,Math.max(c.y+2.4,c.y+.9),c.z-sy*d);cam.lookAt(c.x+cy*9,c.y+1.4,c.z+sy*9);cam.rotateZ(-((c.rfT>0||c.tR||c.tP)?c.rollB||0:c.roll)*.6);cam.fov=(asp<1?70:56)+Math.min(v*.3,34)}
  cam.updateProjectionMatrix()}
-function speedFx(){const w=fx.width,h=fx.height;if(P55.fxW!==w||P55.fxH!==h){P55.fxW=w;P55.fxH=h;fxc.clearRect(0,0,w,h)}const v=Math.abs(me.vf);
+function speedFx(){const w=fx.width,h=fx.height;const v=Math.abs(me.vf);
  return;const a=clamp((v-20)/55,0,1)*.55,m=Math.min(w,h);fxc.strokeStyle=`rgba(255,255,255,${a})`;fxc.lineWidth=1.5;fxc.beginPath();
  for(let i=0;i<64;i++){const an=rnd(0,PI*2),r1=m*rnd(.3,.55),r2=r1+m*rnd(.08,.2)*(1+clamp(v/70,0,1.4)),cx=w/2,cy=h*.46;fxc.moveTo(cx+Math.cos(an)*r1*1.3,cy+Math.sin(an)*r1);fxc.lineTo(cx+Math.cos(an)*r2*1.3,cy+Math.sin(an)*r2)}fxc.stroke()}
 /* ===== 頭文字D(アーケード)風: 次のカーブの標識を画面中央やや上に常時表示 / 逆走したら標識と一緒に「逆走！」 ===== */
@@ -13165,7 +13172,7 @@ try{smkUpd(adv)}catch(e){console.warn('smk',e)}
  rpCam(dt);
  $('rpSeek').value=Math.round(RP.pt/RP.dur*1000);$('rpInfo').textContent=rpFmt(RP.pt)+' / '+rpFmt(RP.dur)}
 function rpRank(i,c){const a=RP.rk&&RP.rk[i];if(!a||!a.length)return c.rank||0;return a[clamp(Math.round(RP.pt*RP.hz),0,a.length-1)]||c.rank||0}
-function rpLabels(){const w=fx.width,h=fx.height;fxc.clearRect(0,0,w,h);fxc.font='700 13px Helvetica,Arial,sans-serif';fxc.textAlign='center';fxc.lineWidth=3;fxc.strokeStyle='rgba(0,0,0,.7)';
+function rpLabels(){cam.updateMatrixWorld(true);const w=fx.width,h=fx.height;fxc.font='700 13px Helvetica,Arial,sans-serif';fxc.textAlign='center';fxc.lineWidth=3;fxc.strokeStyle='rgba(0,0,0,.7)';
  cars.forEach((c,i)=>{const o=rpPose(i,RP.pt),dx=o.x-cam.position.x,dz=o.z-cam.position.z;if(dx*dx+dz*dz>40000)return;const q=CS[ckTi(c)]||CS[0];
   rpV.set(o.x,o.y+(q.rh||1.4)+.5,o.z).project(cam);if(rpV.z>=1)return;const X=(rpV.x*.5+.5)*w,Y=(-rpV.y*.5+.5)*h;if(X<-60||X>w+60||Y<-20||Y>h+20)return;
   gtTag(fxc,X,Y,rpRank(i,c),c.name,Math.max(.8,fx.width/Math.max(320,innerWidth))*clamp(1.15-Math.sqrt(dx*dx+dz*dz)/200,.62,1.05),i===RP.tgt)})}
@@ -13176,7 +13183,10 @@ $('rpSeek').addEventListener('input',e=>{RP.pt=e.target.value/1000*RP.dur;if(RP.
 addEventListener('keydown',e=>{if(!RP.on)return;if(e.code==='Space')rpTogglePlay();else if(e.code==='KeyC')rpNextCam();else if(e.code==='KeyN')rpNextCar();else if(e.code==='Escape')rpStop();
  else if(e.code==='ArrowRight')RP.pt=Math.min(RP.dur,RP.pt+5);else if(e.code==='ArrowLeft')RP.pt=Math.max(0,RP.pt-5)});
 
+function p61ClearOverlay(){fxc.save();try{fxc.setTransform(1,0,0,1,0,0);fxc.clearRect(0,0,fx.width,fx.height)}finally{fxc.restore()}}
 function frame(dt){
+ // Clear every rendered frame, including menus and race/replay transitions.
+ p61ClearOverlay();
  flashUpd();decoUpd();
  if(G3.o())G3.tick(dt);else if(G3.solo)try{G3.solo(dt)}catch(e){}
  if(RP.on&&state!=='res'){RP.on=false;$('rpl').classList.remove('on');try{drUi()}catch(e){}}
@@ -13198,12 +13208,10 @@ function frame(dt){
  GTR.tick(dt);GTK.upd();R.render(sc,cam);try{RWG.post((paused||TUTZ)?0:dt)}catch(e){console.warn('rwg',e)}if(PH.shot)phCapture();speedFx();if(G3.draw)G3.draw();if(document.body.classList.contains('race')&&performance.now()-P55.hud>=32){P55.hud=performance.now();hudUpd()}audio(dt)}
 var FERR=0;let last=performance.now(),halted=false,fpsSm=60,fpsT=0;
 function loop(now){P59.raf=0;if(halted||P54.loss||document.hidden)return;p59Schedule();if(window.__opnHold===1){last=now;P54.next=0;return}
- const live=!gxStill()||RP.on,target=p59Target(live,PH.on,MBid,MOBILE_GPU),interval=1000/target;
+ const live=!gxStill()||RP.on,target=p59Target(live,PH.on,MBid,P61_MOBILE),interval=1000/target;
  if(P59.target!==target){P59.target=target;P54.next=0;last=now-interval;}
  if(P54.live!==live){P54.live=live;P54.next=0;GTQ.acc=GTQ.n=0;P55.slow=P55.good=0;P55.ms=16.67;resize()}
- if(!P54.next)P54.next=now;
- if(now+1.5<P54.next)return;
- P54.next+=interval;if(P54.next<now-1.5){P55.miss+=Math.max(1,Math.floor((now-P54.next)/interval)+1);P54.next=now+interval}
+ if(!p61Due(now,interval))return;
  {if(now>=P59.viewportAt){P59.viewportAt=now+250;P59.viewportChecks++;const z=vsz();if(z[0]!==RSZ.w||z[1]!==RSZ.h)resize()}}
  const rawDt=Math.max(.001,(now-last)/1000);last=now;P54.frames++;if(!live)P59.menuFrames++;if(live)GTQ.upd(Math.min(.24,rawDt));
  fpsSm+=(1/rawDt-fpsSm)*Math.min(1,rawDt*6);fpsT+=rawDt;if(fpsT>.2){fpsT=0;const fe=$('fps');if(fe)fe.textContent=Math.round(fpsSm)+' FPS'+(P56.active?' · GPU':'')}
@@ -15069,19 +15077,20 @@ function vsz(){const r=$('c').getBoundingClientRect();let w=Math.round(r.width),
 /* GFX3: 解像度。スマホも高画質(HIGH)では端末の画素の約2.25倍まで、止まっている画面(メニュー・ガレージ・ディーラー・写真)では端末の最大(写真と同じ精細さ)で描く。
    走行中は60fpsを守るため動的解像度(GTQ.scale)で下げるが、下限を上げて粗くなりすぎないようにした */
 function gxStill(){let r=true;try{r=!(state==='race'||state==='count'||state==='grid'||state==='fin')}catch(e){return true}if(r)return true;try{if(PH&&PH.on)return true}catch(e){}try{if(paused)return true}catch(e){}return false}
+// Fixed mobile rendering ratio for the selected quality, identical in race and photo preview.
+function p62MobileRatio(w,h,dpr,q,limit){const cap=q>=2?3:q===1?2:1.25;return Math.min(Math.max(1,dpr),cap,limit/Math.max(w,h,1))}
 function resize(){const[w,h]=vsz();
  const dpr=Math.max(1,devicePixelRatio||1),st=gxStill(),q=S.q|0;
- GTQ.min=MOBILE_GPU?[.76,.86,.94][q]||.86:[.62,.78,.88][q]||.78;
- let pr=MOBILE_GPU?(q>=2?Math.min(dpr,st?2:1.8):q===1?Math.min(dpr,st?1.8:1.55):Math.min(dpr,1.25))
-   :(q>=2?Math.min(Math.max(dpr,st?2:1.25),st?3:2):q===1?Math.min(Math.max(dpr,1),st?2:1.4):1);
- pr*=st?Math.max(GTQ.scale,.96):Math.max(GTQ.scale,GTQ.min);
- {let mx=4096;try{const gl_=R.getContext();mx=Math.min(gl_.getParameter(gl_.MAX_RENDERBUFFER_SIZE)||4096,4096)}catch(e){}pr=Math.min(pr,mx/Math.max(w,h,1))}
- /* Phase60: 走行中も写真モードに近い鮮鋭感を維持するため、スマホの内部解像度の下限を引き上げる。 */
- if(MOBILE_GPU){const budget=st?2.5e6:(q>=2?2.15e6:q===1?1.75e6:1.35e6);pr=Math.min(pr,2.4,Math.sqrt(budget/Math.max(1,w*h)))}
+ let mx=4096;try{const gl_=R.getContext();mx=Math.min(gl_.getParameter(gl_.MAX_RENDERBUFFER_SIZE)||4096,R.capabilities.maxTextureSize||4096,4096)}catch(e){}
+ let pr;
+ if(P62_LOCK){GTQ.scale=GTQ.lod=GTQ.min=1;P55.tier=0;pr=p62MobileRatio(w,h,dpr,q,mx)}
+ else{GTQ.min=[.62,.78,.88][q]||.78;
+ pr=q>=2?Math.min(Math.max(dpr,st?2:1.25),st?3:2):q===1?Math.min(Math.max(dpr,1),st?2:1.4):1;
+ pr*=st?Math.max(GTQ.scale,.96):Math.max(GTQ.scale,GTQ.min);pr=Math.min(pr,mx/Math.max(w,h,1));}
  if(RSZ.w===w&&RSZ.h===h&&Math.abs(RSZ.pr-pr)<.02)return;
  RSZ={w,h,pr};R.setPixelRatio(pr);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(fx.width!==w)fx.width=w;if(fx.height!==h)fx.height=h}
 function resizeSoon(){P59.viewportAt=0;resize();[60,150,300,600,1000].forEach(t=>setTimeout(resize,t))}
-function setUI(){try{const b2=$('sSZ');if(b2){b2.style.display=S.cheatAl?'':'none';b2.textContent='PINO SIZE  ×'+chSzV().toFixed(2)}}catch(e){}try{const b=$('sTR');if(b){b.style.display=S.cheatAl?'':'none';b.textContent='TRAFFIC  '+TRN[S.trD==null?2:S.trD]}}catch(e){}smkLbl();{const e=$('sMB');if(e)e.textContent='MOTION BLUR  '+(S.mbl===0?'OFF':'ON')}{const e=$('sRF');if(e)e.textContent='REFLECTION  '+(['OFF','MID','HIGH'][S.rfx==null?2:S.rfx])}{const e=$('sAC');if(e)e.textContent='ACCEL  '+(S.acm?'スワイプで調整':'押すと全開')}{const e=$('sHN');if(e)e.textContent='DRIVER  '+(S.hnd===0?'OFF':'ON')}$('sL').textContent='LAPS  '+S.laps;$('sQ').textContent='QUALITY  '+QN[S.q];$('sS').textContent='MUSIC  '+(S.bgm!==0?'ON':'OFF');$('sD').textContent='AI LEVEL  '+DN[S.diff];$('sV').textContent='NAVI VOICE  '+(S.nvv===0?'OFF':'ON');{const e=$('sDM');if(e)try{e.textContent='DAMAGE  '+DMG.label()}catch(_){e.textContent='DAMAGE'}}{const e=$('sCX');if(e)try{e.textContent='CRASH PHYSICS  '+(CRX.on?'ON':'OFF')}catch(_){e.textContent='CRASH PHYSICS'}}dl.castShadow=S.q>0;moneyUI()}
+function setUI(){try{const b2=$('sSZ');if(b2){b2.style.display=S.cheatAl?'':'none';b2.textContent='PINO SIZE  ×'+chSzV().toFixed(2)}}catch(e){}try{const b=$('sTR');if(b){b.style.display=S.cheatAl?'':'none';b.textContent='TRAFFIC  '+TRN[S.trD==null?2:S.trD]}}catch(e){}smkLbl();{const e=$('sMB');if(e)e.textContent='MOTION BLUR  '+(S.mbl===0?'OFF':'ON')}{const e=$('sRF');if(e)e.textContent='REFLECTION  '+(['OFF','MID','HIGH'][S.rfx==null?2:S.rfx])}{const e=$('sAC');if(e)e.textContent='ACCEL  '+(S.acm?'スワイプで調整':'押すと全開')}{const e=$('sHN');if(e)e.textContent='DRIVER  '+(S.hnd===0?'OFF':'ON')}$('sL').textContent='LAPS  '+S.laps;$('sQ').textContent='QUALITY  '+QN[S.q]+(P62_LOCK?' (LOCK)':'');$('sS').textContent='MUSIC  '+(S.bgm!==0?'ON':'OFF');$('sD').textContent='AI LEVEL  '+DN[S.diff];$('sV').textContent='NAVI VOICE  '+(S.nvv===0?'OFF':'ON');{const e=$('sDM');if(e)try{e.textContent='DAMAGE  '+DMG.label()}catch(_){e.textContent='DAMAGE'}}{const e=$('sCX');if(e)try{e.textContent='CRASH PHYSICS  '+(CRX.on?'ON':'OFF')}catch(_){e.textContent='CRASH PHYSICS'}}dl.castShadow=S.q>0;moneyUI()}
 $('sL').onclick=()=>{S.laps=LAPS[(LAPS.indexOf(S.laps)+1)%3]||3;setUI();save()};
 $('sSZ').onclick=()=>devAsk('ぴの・セレナの大きさ(倍率 0.1〜10。1=ふつう / 0.5=半分 / 2=2倍)',c=>{if(c===null)return;const t=String(c).replace(/[０-９]/g,x=>String.fromCharCode(x.charCodeAt(0)-65248)).replace(/[．。]/g,'.').replace(/[^\d.]/g,''),v=parseFloat(t);if(!(v>0)){toast('数字を入力してください',1600);return}chSzSet(v)},{type:'text',mode:'decimal',val:chSzV().toFixed(2)});
 $('sTR').onclick=()=>{S.trD=((S.trD==null?2:S.trD)+1)%TRD.length;setUI();save();toast('交通量: '+TRN[S.trD]+'(次のレースから)',1800)};
@@ -17197,12 +17206,12 @@ function onDraw(){
   if(!(state==='race'||state==='fin'||state==='count'||state==='grid')||RP.on)return;
   const w=fx.width,h=fx.height,v=new T.Vector3(),sp=!!(ONB&&ONB.spec),sc_=Math.max(.8,fx.width/Math.max(320,innerWidth));
   /* 1人レース・AI戦・オンライン・観戦のどれでも、自分以外の全員の頭上にGT7風の名札を出す */
-  const fwd=tmpA;cam.getWorldDirection(fwd);const edge=28;
+  cam.updateMatrixWorld(true);const fwd=tmpA;cam.getWorldDirection(fwd);const edge=28;
   for(const c of cars){
     if(!c.model||(c===me&&!sp))continue;
     const hx=c.x,hy=c.y+1.9,hz=c.z,dx=hx-cam.position.x,dy=hy-cam.position.y,dz=hz-cam.position.z,d2=dx*dx+dz*dz;if(d2>90000)continue;
     if(dx*fwd.x+dy*fwd.y+dz*fwd.z<=1.2)continue;
-    v.set(hx,hy,hz).project(cam);if(!(v.z>-1&&v.z<1))continue;
+    v.set(hx,hy,hz).project(cam);if(!Number.isFinite(v.x)||!Number.isFinite(v.y)||!(v.z>-1&&v.z<1))continue;
     if(Math.abs(v.x)>1.08||Math.abs(v.y)>1.04)continue;
     const X=(v.x*.5+.5)*w,Y=(-v.y*.5+.5)*h;if(X<edge||X>w-edge||Y<edge||Y>h-edge)continue;
     gtTag(fxc,X,Y,c.rank||0,c.name||'PLAYER',sc_*clamp(1.15-Math.sqrt(d2)/260,.62,1.05),sp&&c===me);
@@ -19593,7 +19602,7 @@ function frame(scene,camera){
  SD.set(GTS.x,GTS.y,GTS.z).normalize();skyU.uSD.value.copy(SD);
  if(GFX.envDirty){GFX.envDirty=false;try{capture()}catch(e){console.warn('env',e)}}
  R.setRenderTarget(RT.s);_r(scene,camera);P55.mainCalls=R.info.render.calls;P55.triangles=R.info.render.triangles;
- const lite=GTQ.scale<.76||P55.tier>=2;
+ const lite=!P62_LOCK&&(GTQ.scale<.76||P55.tier>=2);
  const ndc=V3.copy(camera.position).addScaledVector(SD,1000);
  V3b.copy(ndc).applyMatrix4(camera.matrixWorldInverse);const front=V3b.z<-2;
  ndc.project(camera);
@@ -19829,7 +19838,7 @@ R.render=function(scene,camera){
    // Tag car materials independently of the old WebGL reflection capture.
    if(!P56.active||P56.frames%60===0){for(const c of [me,...cars])if(c&&c.model)c.model.traverse(o=>{if(o.isMesh&&o.material){o.userData.p57CarObject=true;for(const m of (Array.isArray(o.material)?o.material:[o.material]))if(m.isMeshStandardMaterial&&!m.userData.tire&&!/tire|tyre|rubber/i.test(m.name||'')){m.userData.p57Car=true;}}});}
    if(!P56.active){disposeRT();GFX.w0=GFX.h0=0;if(RDX.refl){RDX.refl.dispose();RDX.refl=null;RDX.U.uRdOn.value=0}}
-   const a=v=>[v.x,v.y,v.z];const res=P56.gpu.render(scene,camera,{w:RSZ.w,h:RSZ.h,pr:RSZ.pr,quality:S.q,exposure:R.toneMappingExposure,reflection:RDX.lvl(),tier:P55.tier,frameMs:P55.ms,car:me&&me.model,carPos:me&&me.model?[me.x,me.model.position.y+.75,me.z]:null,bloom:GFX.bloom,threshold:GFX.thr,time:GFX.t,weather:GFX.w,sun:a(SD.set(GTS.x,GTS.y,GTS.z).normalize()),sunColor:a(SCL),sunStrength:skyU.uSI.value,zenith:a(skyU.uZ.value),middle:a(skyU.uM.value),horizon:a(skyU.uH.value),clock:GTU.uTime.value,snow:GTU.uSnow.value,wet:GTU.uWet.value,wind:GTU.uWind.value,cloudNoise:gxNT.image,cloudCover:skyU.uCv.value,cloudDensity:skyU.uCd.value,cloudIntensity:skyU.uCi.value,cloudOpacity:skyU.uCo.value,cloudAmbient:a(skyU.uCA.value)});
+   const a=v=>[v.x,v.y,v.z];const res=P56.gpu.render(scene,camera,{w:RSZ.w,h:RSZ.h,pr:RSZ.pr,quality:S.q,qualityLock:P62_LOCK,exposure:R.toneMappingExposure,reflection:RDX.lvl(),tier:P55.tier,frameMs:P55.ms,car:me&&me.model,carPos:me&&me.model?[me.x,me.model.position.y+.75,me.z]:null,bloom:GFX.bloom,threshold:GFX.thr,time:GFX.t,weather:GFX.w,sun:a(SD.set(GTS.x,GTS.y,GTS.z).normalize()),sunColor:a(SCL),sunStrength:skyU.uSI.value,zenith:a(skyU.uZ.value),middle:a(skyU.uM.value),horizon:a(skyU.uH.value),clock:GTU.uTime.value,snow:GTU.uSnow.value,wet:GTU.uWet.value,wind:GTU.uWind.value,cloudNoise:gxNT.image,cloudCover:skyU.uCv.value,cloudDensity:skyU.uCd.value,cloudIntensity:skyU.uCi.value,cloudOpacity:skyU.uCo.value,cloudAmbient:a(skyU.uCA.value)});
    P56.active=true;P56.frames++;if(performance.now()-P58.last>=1000){P58.last=performance.now();P58.samples.push({fps:Math.round(fpsSm),frameMs:+P55.ms.toFixed(2),scale:+GTQ.scale.toFixed(3),tier:P55.tier,...P56.gpu.stats});if(P58.samples.length>120)P58.samples.shift();}P55.mainCalls=res.drawCalls;P55.triangles=res.triangles;return;
  }catch(e){p56Fail(e);GFX.envDirty=true;}}
  if(P56.active){P56.active=false;try{P56.gpu&&P56.gpu.release()}catch(e){p56Fail(e)}GFX.envDirty=true;RDX.cubeT=RDX.planeT=0;}
@@ -20033,7 +20042,7 @@ function mkSnd(SH,NS){let AC=null,MG,NB,EN,WN,ri=0;
     const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;tt=(now-T0)/1000-TI;
     {const w=o.clientWidth||innerWidth,h=o.clientHeight||innerHeight;if(w!==W||h!==H){W=w;H=h;R2.setPixelRatio(PR);R2.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}}
     /* 画面が重いときは解像度を下げる */
-    if(tt>1.2&&PR>1){fpsAcc+=dt;fpsN++;if(fpsN>=45){if(fpsAcc/fpsN>.027){PR=1;W=0}fpsAcc=0;fpsN=0}}
+    if(!mob&&tt>1.2&&PR>1){fpsAcc+=dt;fpsN++;if(fpsN>=45){if(fpsAcc/fpsN>.027){PR=1;W=0}fpsAcc=0;fpsN=0}}
     /* ショット切り替え(白いフラッシュでカット) */
     for(let i=1;i<=NS;i++)if(tt>=SH[i]&&shot<i){shot=i;kin(KW[i]);flash(i===NS?1:.75);kick=i===NS?1.6:1;SN.cut(i)}
     if(tt>=-1.15&&!flashed){flashed=1;flash(.7);kick=.5;try{SN.cut(1)}catch(e){}kin('IGNITION')}
