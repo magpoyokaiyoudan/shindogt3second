@@ -406,7 +406,7 @@ body.ta #pos,body.ta #st{display:none}
 #dmRp,#rcRp{display:none;align-items:center;gap:8px;box-sizing:border-box;background:#1c1c20;border-left:3px solid #ffd66b;padding:6px 10px;font-size:12px;color:#bbb;text-align:left}#dmRp{width:min(420px,96vw)}#rcRp{margin-bottom:6px}#dmRp.on,#rcRp.on{display:flex}#dmRp span,#rcRp span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dmRp b,#rcRp b{color:#ffd66b}#dmRp u,#rcRp u{text-decoration:none;padding:4px 8px;cursor:pointer;color:#fff}
 #rcList{max-height:200px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;text-align:left;padding:2px;border-bottom:1px solid #2c2c2e;margin-bottom:8px}#rcRow{display:flex;gap:8px;align-items:flex-end}#rcIn{flex:1;min-width:0;padding:10px 12px;border:1px solid #777;background:rgba(0,0,0,.35);color:#fff;font:400 16px/1.4 var(--f);border-radius:2px;outline:none;resize:none;max-height:90px;height:44px}#rcIn:focus{border-color:#fff}
 #mact{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);z-index:60;padding:12px}#mact.on{display:flex}#mact .card{width:min(360px,100%);background:#1c1c20;border:1px solid #444;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-bottom:env(safe-area-inset-bottom)}
-#giTop{position:absolute;top:max(8px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}#giTop .btn{pointer-events:auto}
+#giTop{position:absolute;top:max(8px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}#giTop .btn,#giParts{pointer-events:auto}#giTop{z-index:2}#giParts{max-width:43vw;padding:7px;background:#202125;color:#fff;border:1px solid #777;border-radius:4px}
 #giM{font:700 18px var(--f);color:#ffd66b;text-shadow:0 0 4px #000,0 0 4px #000}#giH{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #giHint{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));font-size:12px;color:#fff;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none}
 .gh{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;margin:0;pointer-events:auto;color:#fff;font:700 15px var(--f);text-shadow:0 0 3px #000,0 0 3px #000,0 0 5px #000;cursor:pointer}
@@ -760,7 +760,7 @@ window.__ldHook=function(pc){lastP=pc;if(!built)return;var f=Math.max(0,Math.min
 <div id="gL"></div><div id="gLv" style="display:none"></div><div id="gNp" style="display:none;width:min(360px,92vw);flex-direction:column;gap:8px;align-items:center"><div class="row" style="width:100%;gap:2px;flex-wrap:nowrap"><button class="npar" id="npPv" aria-label="前のフレーム"><svg viewBox="0 0 64 64"><path d="M48 10 L14 32 L48 54 Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/></svg></button><canvas id="npC" width="500" height="250" style="flex:1;min-width:0;width:100%;height:auto"></canvas><button class="npar" id="npNx" aria-label="次のフレーム"><svg viewBox="0 0 64 64"><path d="M16 10 L50 32 L16 54 Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/></svg></button></div><div class="sub" id="npF" style="font-size:13px;margin:0;text-align:center;line-height:1.5"></div><div class="row" style="width:100%;gap:6px;flex-wrap:wrap"><button class="btn sm" id="npZ" style="flex:1 1 auto"></button><button class="btn sm" id="npNg" style="display:none"></button></div><div class="sub" id="npZi" style="font-size:11px;margin:0;text-align:center"></div><div class="row" style="gap:6px;width:100%"><select id="npA" class="npi" style="flex:1;min-width:0"></select><select id="npH" class="npi" style="width:64px"></select><input id="npN" class="npi" inputmode="numeric" maxlength="4" placeholder="1-9999" style="width:84px"></div><div class="sub" id="npI" style="font-size:11px;margin:0"></div><div id="npAng"></div><button class="btn sm" id="npX">ナンバーを外す</button></div>
 <div class="row" style="gap:8px"><button class="btn sm" id="gAct">装着する</button><button class="btn sm" id="gBack">BACK</button></div></div>
 <div class="ov clear" id="gsel"><h2>GARAGE</h2><div class="sub">カスタムする場所を選んでください</div><button class="btn" id="gsOut">外装</button><button class="btn" id="gsIn">内装</button><button class="btn" id="gsBack">BACK</button></div>
-<div class="ov clear" id="gint" style="background:none;padding:0;justify-content:flex-start;touch-action:none"><div id="giTop"><div id="giM"></div><button class="btn sm" id="giBack">◀︎ 戻る</button></div><div id="giH"></div><div id="giHint">ドラッグで見回し ／ ○をタップして変更</div><div id="giP"><div class="row" style="gap:8px;width:100%;flex-wrap:nowrap;justify-content:flex-start"><b id="giT" style="font:700 15px var(--f);white-space:nowrap"></b><span id="giD" style="flex:1;font-size:11px;color:#ccc;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button class="btn sm" id="giAct">装着する</button><button class="btn sm" id="giX">✕</button></div><div id="giL"></div></div></div>
+<div class="ov clear" id="gint" style="background:none;padding:0;justify-content:flex-start;touch-action:none"><div id="giTop"><div id="giM"></div><select id="giParts" aria-label="内装パーツ"></select><button class="btn sm" id="giBack">◀︎ 戻る</button></div><div id="giH"></div><div id="giHint">ドラッグで見回し ／ ○をタップして変更</div><div id="giP"><div class="row" style="gap:8px;width:100%;flex-wrap:nowrap;justify-content:flex-start"><b id="giT" style="font:700 15px var(--f);white-space:nowrap"></b><span id="giD" style="flex:1;font-size:11px;color:#ccc;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button class="btn sm" id="giAct">装着する</button><button class="btn sm" id="giX">✕</button></div><div id="giL"></div></div></div>
 <div class="ov" id="dsel"><h2>DEALER</h2><div class="sub">車の探し方を選んでください</div><button class="btn" id="dsMk">メーカー別に見る</button><button class="btn" id="dsRk">ランク別に見る</button><button class="btn" id="dsBack">BACK</button></div>
 <div class="ov scr" id="dpick"><h2 id="dpH"></h2><div class="sub" id="dpS"></div><div id="dpG"></div><button class="btn" id="dpBack">BACK</button></div>
 <div class="ov scr" id="dgrid"><div id="dgTop"><button class="btn sm" id="dgBack">◀︎ BACK</button><div id="dgL"></div><div id="dgT"></div><div id="dgMon"></div><div id="dgS"></div></div><div id="dgG"></div></div>
@@ -5344,9 +5344,74 @@ function ktBuild(g,q,ty,pp,C){
  const lightBar=()=>{const t1=(q.rz?q.rz[1]:.6),x=X(t1-.04),r=topAt(x,0);if(!r)return;add(bx(.14,.06,q.hw*1.3),M.dk,r.p.x,r.p.y+.06,0);for(const z of[-.45,-.15,.15,.45]){const c=add(new T.CylinderGeometry(.075,.075,.08,14).rotateZ(PI_/2),M.lp,r.p.x+.085,r.p.y+.07,z*q.hw*1.2)}};
  const fvent=()=>{for(const sd of[-1,1]){const r=cast(q.ax+q.r*1.3,q.cl+.6,sd*(q.hw+3),0,0,-sd,q.hw*2+8);if(!r)continue;for(let k=0;k<3;k++){const o=add(bx(.2,.014,.012),M.dk,r.p.x-.03+k*.0,r.p.y-.05*0+k*.04,r.p.z+sd*.004);o.quaternion.setFromUnitVectors(V3(0,0,1),V3(0,0,sd))}}};
  /* ---- 実行 ---- */
- try{endKit(true,sp.fr);endKit(false,sp.rr);side(sp.sd);
+  // Build a folded section along the bumper or sill. Each station starts inside the painted surface.
+ const blade=(stations, outward, finish, edge)=>{
+  const rows=[[],[],[],[],[]];
+  for(const station of stations){
+   if(!station){for(const row of rows)row.push(null);continue}
+   const {p,width,height}=station;
+   for(const [i,offset,lift] of [[0,-.012,.8],[1,.18,.5],[2,1,.14],[3,.87,-.13],[4,-.012,-.04]]){
+    const v=p.clone().addScaledVector(outward,i===0||i===4?offset:width*offset);
+    v.y+=height*lift;rows[i].push(v);
+   }
+  }
+  put(rows.slice(0,3),V3(0,1,0),finish);
+  put(rows.slice(2,4),outward,edge);
+  put(rows.slice(3),V3(0,-1,0),edge);
+ };
+ const bumperBlade=(front,s)=>{
+  if(!s)return;
+  const sign=front?1:-1, stations=[], floor=nose(front).y0;
+  for(let i=-16;i<=16;i++){
+   const u=i/16,z=u*q.hw*.88,corner=Math.abs(u)**3;
+   let hit=null;
+   for(let j=0;j<9&&!hit;j++){
+    const y=floor+.035+corner*.055+j*.035;
+    const r=cast(sign*(L+1),y,z,-sign,0,0,L+2);
+    if(r&&sign*r.p.x>sign*(front?q.ax:q.bx)+q.r*.42)hit=r;
+   }
+   const width=(s.lip||.11)*(front?.95:1.1)*(.72+.36*Math.sin(Math.PI*Math.abs(u))-.52*corner);
+   stations.push(hit?{p:hit.p,width,height:Math.min(.085,.035+width*.24)}:null);
+  }
+  blade(stations,V3(sign,0,0),mat(s.lc||s.dc||'cf'),mat(s.acc||'dk'));
+  if(!front&&s.diff){
+   const count=s.fins||3;
+   for(let j=0;j<count;j++){
+    const station=stations[Math.round(16+(j-(count-1)/2)*19/count)];if(!station)continue;
+    const sh=new T.Shape(),w=station.width;
+    sh.moveTo(.06,.007);sh.lineTo(-w*.91,.012);sh.quadraticCurveTo(-w*.87,-.038,-w*.45,-.035);sh.lineTo(.06,-.005);sh.closePath();
+    const fin=polyMesh(sh,.009,mat(s.dc||'cf'));fin.position.copy(station.p);
+   }
+  }
+ };
+ const sillBlade=s=>{
+  if(!s)return;
+  if(s.rail){side(s);return}
+  for(const sign of [-1,1]){
+   const stations=[];
+   for(let i=0;i<=20;i++){
+    const u=i/20,x=lerp(q.bx+q.r*1.22,q.ax-q.r*1.22,u);
+    let hit=null;
+    for(let j=0;j<10&&!hit;j++){
+     const y=q.cl+.035+j*.035;
+     const r=cast(x,y,sign*(q.hw+1),0,0,-sign,q.hw+1);
+     if(r&&sign*r.p.z>q.hw*.55)hit=r;
+    }
+    const sweep=Math.sin(Math.PI*u)**.65;
+    stations.push(hit?{p:hit.p,width:(s.out||.045)*(.26+1.12*sweep),height:(s.h||.08)*(.45+.55*u*u)}:null);
+   }
+   blade(stations,V3(0,0,sign),mat(s.col||'body'),mat(s.acc||s.lc||'cf'));
+  }
+ };
+ const endPackage=(front,s)=>{
+  if(!s)return;
+  bumperBlade(front,s);
+  if(s.chrome||s.bars||s.guard||s.step||s.canard||s.skid)
+   endKit(front,Object.assign({},s,{lip:0,diff:0}));
+ };
+ try{endPackage(true,sp.fr);endPackage(false,sp.rr);sillBlade(sp.sd);
   if(sp.fe){flare(q.ax,1,sp.fe.f,sp.fe.bolt,sp.fe.chrome);flare(q.ax,-1,sp.fe.f,sp.fe.bolt,sp.fe.chrome);flare(q.bx,1,sp.fe.r,sp.fe.bolt,sp.fe.chrome);flare(q.bx,-1,sp.fe.r,sp.fe.bolt,sp.fe.chrome)}
-  wing(sp.wg);hood(sp.hd);roof(sp.rf);if(sp.flap)flaps();if(sp.bar)lightBar();if(sp.fvent)fvent()}catch(e){console.warn('kit',e)}}
+  wing(sp.wg);hood(sp.hd);if(!C.spid||sp.rf?.t!=='spoil')roof(sp.rf);if(sp.flap)flaps();if(sp.bar)lightBar();if(sp.fvent)fvent()}catch(e){console.warn('kit',e)}}
 /* ホネダ・NSZ-typeS(NSX Type S): 全長4.49m・全幅1.94m・全高1.215m・ホイールベース2.63m。写真の正面・背面の幅と部品の位置、低く寝たノーズ・後ろへなだらかに下がる屋根・ダックテール付きのリアから作った外装シェル。mat 0=ボディ 1=ガラス 2=黒(下面) */
 function nxPaint(m){m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLP=position;');
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLP;\nfloat nxBk=0.;').replace('#include <color_fragment>','#include <color_fragment>\n{float yy=vLP.y,xx=vLP.x,az=abs(vLP.z),bk=0.;'
@@ -6861,7 +6926,7 @@ function aeroMats(){if(AECF)return AECF;const M=ktMat(),cv=document.createElemen
  return AECF={c:cf,k,m,r:M.rd}}
 /* 取り付け。spec: k=モデル名 w=幅(車幅比) h=翼下面の高さ(m・トランク面から) c=前後方向の倍率 ys=厚み方向の倍率 t=取り付け位置の目安 bm=本体色の部品('b')の材質
    ctx: {g,q,X,lt,plain,skip,ty,id} */
-function aeroMount(spec,ctx){const D=aeroData(spec.k);if(!D)return false;const{g,q,X,plain}=ctx;if(!q||q.hw<.5)return false;
+function aeroMount(spec,ctx){const D=aeroData(spec.k);if(!D)return false;const{g,q,X,plain}=ctx;if(!q||q.hw<=0)return false;
  const ck=(ctx.ty|0)+'|'+ctx.id;let B=AEROC.get(ck);
  if(!B){B=aeroBuild(spec,ctx,D);AEROC.set(ck,B||0)}if(!B)return false;
  const MM=aeroMats(),bm=spec.bm==='cf'?MM.c:plain;
@@ -6874,7 +6939,7 @@ function aeroBuild(spec,ctx,D){const{g,q,X}=ctx;g.updateMatrixWorld(true);
  /* 速さのため: 車の後ろ半分の「上を向いた面」だけを1つのメッシュに集めて、そこにだけレイを当てる(車ごとに1回だけ作る) */
  let RM=AERM.get(ctx.ty|0);
  if(!RM){const gi=new T.Matrix4().copy(g.matrixWorld).invert(),M4=new T.Matrix4(),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),xl=X(.62),P=[],H=.06,G=new Map();
-  for(const o of ms){const ge=o.geometry,p=ge.attributes.position,ix=ge.index,n=ix?ix.count:p.count;if(o.isInstancedMesh)continue;M4.multiplyMatrices(gi,o.matrixWorld);const pa=p.array,st=p.isInterleavedBufferAttribute?p.data.stride:3,of=p.isInterleavedBufferAttribute?p.offset:0,ia=ix?ix.array:null;
+  for(const o of ms){const ge=o.geometry,p=ge.attributes.position,ix=ge.index,n=ix?ix.count:p.count;if(o.isInstancedMesh)continue;M4.multiplyMatrices(gi,o.matrixWorld);const pa=p.isInterleavedBufferAttribute?p.data.array:p.array,st=p.isInterleavedBufferAttribute?p.data.stride:p.itemSize,of=p.isInterleavedBufferAttribute?p.offset:0,ia=ix?ix.array:null;
    const ld=(v,i)=>{const k=i*st+of;v.set(pa[k],pa[k+1],pa[k+2]).applyMatrix4(M4)};
    for(let t=0;t+2<n;t+=3){ld(a,ia?ia[t]:t);if(a.x>xl+.5)continue;ld(b,ia?ia[t+1]:t+1);ld(c,ia?ia[t+2]:t+2);
     if((a.x+b.x+c.x)/3>xl)continue;const ux=b.x-a.x,uy=b.y-a.y,uz=b.z-a.z,vx=c.x-a.x,vy=c.y-a.y,vz=c.z-a.z,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz);
@@ -6893,7 +6958,16 @@ function aeroBuild(spec,ctx,D){const{g,q,X}=ctx;g.updateMatrixWorld(true);
  for(let t=.012;t<=.5;t+=.008){const x=X(t),hs=zs.map(z=>down(x,z));if(hs.some(h=>!h))continue;const ok=hs.filter(h=>h.n.y>.72&&h.y>roof*.6).length;if(ok>=3||(ok>=2&&hs[1].n.y>.72&&hs[1].y>roof*.6)){
    /* 面が前へ 25cm 以上続くこと(ハッチバックの窓下の小さな段・バンパー上面では付けない) */
    const f1=down(x+.12,0),f2=down(x+.24,0);if(!f1||!f2||f1.n.y<.6||f2.n.y<.6||Math.abs(f1.y-hs[1].y)>.11||Math.abs(f2.y-hs[1].y)>.18)continue;xe=x;ye=hs[1].y;break}}
- if(xe==null){xe=X(.06);ye=(ctx.lt?ctx.lt(.06):q.cl+.8)}
+ if(xe==null){
+  let best=-Infinity;
+  for(let t=.025;t<=.36;t+=.0125){
+   const x=X(t),a=down(x,-q.hw*.28),b=down(x,q.hw*.28);
+   if(!a||!b)continue;
+   const score=Math.min(a.y,b.y)+.22*Math.min(a.n.y,b.n.y)-2*Math.abs(a.y-b.y)-t;
+   if(score>best){best=score;xe=x;ye=(a.y+b.y)/2}
+  }
+  if(xe==null){xe=X(.06);ye=ctx.lt(.06)}
+ }
  const S=q.hw*2*(spec.w||.95),cs=spec.c||1,ys=spec.ys||1,hasS=D.sx0<D.sx1&&D.P.some(p=>p.s);
  /* 前後位置: 支柱の後端をトランク後端より 5cm 前に。支柱のないリップ類は後端をトランク後端にそろえる */
  let xo=hasS?xe+.05-D.sx0*S*cs:xe-.012-D.bx0*S*cs;
@@ -6975,7 +7049,7 @@ function carModel0(col,ty,spid,pps){
  const pp=pps||{};
  /* 539: 純正スポイラーの扱い。ボディキットにウイング(ルーフスポイラー)があれば、それだけを付ける(社外スポイラーと純正は外す)。
     キットにウイングが無く社外スポイラーを付けた時は、純正を外して社外スポイラーだけにする */
- const _ks=ktSpec((CARS[ty]||{}).model||'',pp),kWg=!!(_ks&&(_ks.wg||(_ks.rf&&_ks.rf.t==='spoil'))),noSW=!!(kWg||spid);if(kWg)spid=0;
+ const _ks=ktSpec((CARS[ty]||{}).model||'',pp),kWg=!!(_ks&&(_ks.wg||(_ks.rf&&_ks.rf.t==='spoil'))),noSW=!!(kWg||spid);
  const q=CS[ty]||CS[0],g=new T.Group();g.rotation.order='YZX';
  const L=q.L,X=t=>(t-.5)*L,lt=cv(q.lo),ct=cv(q.ro),PE=q.pe||4.5,sw=t=>Math.sqrt(Math.max(0,1-Math.pow(Math.abs(2*t-1),PE)));
  const rx=f=>L*.5*Math.pow(1-f*f,1/PE);
@@ -8129,7 +8203,12 @@ if(q.bc==='nsx')try{nsxiMats(MM)}catch(e){console.warn('nsxiMats',e)}
       if(d.mat==='lampL'&&!pv.userData.gl){const gm=new T.SpriteMaterial({map:GLOWT,color:0xfff1cf,blending:T.AdditiveBlending,transparent:true,opacity:0,depthWrite:false}),sp2=new T.Sprite(gm);sp2.position.set(1.831-AEPOD.hx+.43*.1,.5395-AEPOD.hy-.9*.1,sd?.491:-.491);sp2.scale.setScalar(.62);sp2.renderOrder=4;pv.add(sp2);pv.userData.gl=gm;AEGL.push(gm)}
       po.position.set(-AEPOD.hx,-AEPOD.hy,0);po.castShadow=false;if(d.mat==='lampL'||d.mat==='lampT'||d.mat==='amber')po.renderOrder=1;pv.add(po)});
      if(!sp.rest)return;d=Object.assign({},d,{geo:sp.rest})}}
-    const o=new T.Mesh(d.geo,MM[d.mat]||MT.dark);o.userData.bm=d.mat;o.castShadow=(d.mat==='body'||d.mat==='box');if(q.hzA&&d.mat==='amber')o.userData.hzA=1;if(q.bc&&(d.mat==='lampL'||d.mat==='lampT'||d.mat==='amber'))o.renderOrder=1;
+    let material=MM[d.mat]||MT.dark;
+    if(q.oi&&d.mat==='seat'&&material.color){
+     if(!g.__seatTrim)g.__seatTrim={material:material.clone(),original:material.color.clone()};
+     material=g.__seatTrim.material;
+    }
+    const o=new T.Mesh(d.geo,material);o.userData.bm=d.mat;o.castShadow=(d.mat==='body'||d.mat==='box');if(q.hzA&&d.mat==='amber')o.userData.hzA=1;if(q.bc&&(d.mat==='lampL'||d.mat==='lampT'||d.mat==='amber'))o.renderOrder=1;
    /* ハンドル: ハンドルの中心に軸を置いて、ハンドルを切るとモデルのハンドルが回る */
    if(q.bike&&d.part){bkPart(g,o,d.part,q)}else if(d.nd){const pv=new T.Group();pv.position.set(d.piv[0],d.piv[1],d.piv[2]);pv.add(o);g.add(pv);g['__n'+d.nd+'p']=pv}else if(d.piv&&d.ax){const pk=d.piv.join(','),pv0=g.__swk===pk?g.__swp:null;let pv=pv0;if(!pv){pv=new T.Group();pv.position.set(d.piv[0],d.piv[1],d.piv[2]);g.add(pv);const ax=new T.Vector3(d.ax[0],d.ax[1],d.ax[2]).normalize();g.__swp=pv;g.__swk=pk;g.__swa=ax;g.__swh=v=>{pv.setRotationFromAxisAngle(ax,v*4.2)}}pv.add(o)}else g.add(o)});
   {const tp=q.tlp||[-2.1,.86,.6];for(const s of[-1,1])tl(tp[0],tp[1],s*tp[2])}}
@@ -9699,7 +9778,36 @@ function cockpitAdd(c){CKHS={};CKK=0;CKHZ=null;c.acc=null;ckGlass(c.model);const
  mat=(col,r,mt)=>new T.MeshStandardMaterial({color:col,roughness:r==null?.8:r,metalness:mt||0,emissive:0x060606}),dk=mat(0x1b1d21,.85),dk2=mat(0x2c2f35,.55,.25),
  add=(geo,mt,x,y,z,p)=>{const o=new T.Mesh(geo,mt);o.position.set(x,y,z);o.userData.keep=CKK;(p||g).add(o);return o};
  /* ミツビス・キャソター: ゲームで作る内装(ダッシュ・メーター・ハンドル・シート・ドア内張りなど)は全部作らない。車のモデルに入っている内装(提供された3Dモデルのもの)をそのまま使う。目線はシートの上(cpの高さ)から、少し下向きにしてダッシュとハンドルが見えるようにする */
- if(q.oi){g.userData.ckGrp=1;g.visible=true;m.add(g);m.userData.ck={cp:[ex,q.cp[1],ez],p:q.ckp!=null?q.ckp:.28};c.ck={g,hid:[],cab:[],gl:[],tub:null,cdip:false,fin:true,oi:1,spin:null,ns:null,nt:null,maxK:100,sw:270,fs:0,fr:0,gt:'',st:'',draw:()=>{},dg:null,hs:CKHS,hza:null};return}
+ if(q.oi){
+  const setting=ICX(c),cabEye=q.cp[1],forward=Math.min(.55,(xc1-ex)*.68);
+  if(m.__seatTrim){
+   const seat=SEATS[setting.st|0],trim=m.__seatTrim;
+   if(seat&&seat.c!=null)trim.material.color.setHex(seat.c);else trim.material.color.copy(trim.original);
+   CKHS.st=new T.Vector3(ex-.07,cabEye-.32,-ez);
+  }
+  const mount=new T.Group();
+  mount.position.set(ex+forward,q.bike?cabEye-.36:Math.min(ct((ex+forward)/L+.5)-.045,cabEye+.035),q.bike?0:ez*.22);
+  g.add(mount);CKHS.ac=mount.position.clone();
+  if(setting.ac&&ACCS[setting.ac]?.k){
+   const item=accMesh(setting.ac);mount.add(item);mount.userData.tk=item.userData.tk;
+   c.acc={pv:mount,x:0,vx:0,z:0,vz:0,pf:0};
+  }
+  const cluster=new T.Group();
+  cluster.position.set(ex+forward,cabEye-(q.bike?.34:.17),ez*.65);
+  cluster.rotation.y=-PI/2;g.add(cluster);CKHS.dl=cluster.position.clone();
+  if(setting.dl&&DTH[setting.dl]){
+   const theme=DTH[setting.dl],scale=q.bike?.55:.72;
+   if(theme.dg)g.userData.digital=ckDigital(theme,add,cluster,scale);
+   else{
+    const r=.071*scale,max=Math.ceil(c.spec.vmax*3.6/20)*20;
+    const shape=theme.pl||'c',face=shape==='c'?new T.CircleGeometry(r,40):ckPlateGeo(shape,r,.9453);
+    add(face,new T.MeshBasicMaterial({map:ckDialTex('s',max,c)}),0,0,0,cluster);
+    const pivot=new T.Group();cluster.add(pivot);
+    add(new T.BoxGeometry(r*.075,r*.76,.002),mat(theme.nd,.45),0,r*.36,.004,pivot);
+    g.userData.speedNeedle={pivot,max,sweep:theme.sw||270};
+   }
+  }
+  g.userData.ckGrp=1;g.visible=true;m.add(g);m.userData.ck={cp:[ex,q.cp[1],ez],p:q.ckp!=null?q.ckp:.28};c.ck={g,hid:[],cab:[],gl:[],tub:null,cdip:false,fin:true,oi:1,spin:null,ns:null,nt:null,maxK:100,sw:270,fs:0,fr:0,gt:'',st:'',draw:()=>{},dg:null,hs:CKHS,hza:null};return}
  const IPp=IPR[ckTi(c)],hlM=IPp?new T.MeshStandardMaterial({color:IPp.roof,roughness:.95,emissive:IPp.roof,emissiveIntensity:.3,side:T.DoubleSide}):dk,pilM=IPp?mat(IPp.pil,.8):dk;
  const PE=q.pe||4.5,sw=t=>Math.sqrt(Math.max(0,1-Math.pow(Math.abs(2*t-1),PE))),hwC=t=>q.hw*(q.cw?q.cw*Math.max(sw(t),.02):.86*(.7+.3*Math.sqrt(Math.max(0,1-Math.pow(2*(t-q.c[0])/(q.c[1]-q.c[0])-1,4)))));
  /* 床・ダッシュの天板: 車体の上面に沿わせた暗い色の帯 */
@@ -9929,7 +10037,10 @@ function ckHandUpd(c,dt){const k=c.ck;if(!k||c!==me)return;if(c.model&&c.model.u
   /* 手首のねじれの一部を前腕へ(手首がねじれて見えないように) */
   h.qt.copy(qF).invert().multiply(h.qH);h.t3.copy(h.X1).applyQuaternion(h.qt);const tw=Math.atan2(-h.t3.z,h.t3.x)*.75;h.qt.setFromAxisAngle(h.Y1,tw);qF.multiply(h.qt);
   a.ub.quaternion.copy(a.qpi).multiply(qU);h.qt.copy(qU).invert();a.fb.quaternion.copy(h.qt).multiply(qF);h.qt.copy(qF).invert();a.hb.quaternion.copy(h.qt).multiply(h.qH)}}
-function cockpitUpd(c,dt){const k=c.ck;if(!k)return;try{ckHandUpd(c,dt)}catch(e){if(!k.hE){k.hE=1;console.error('hands',e)}}if(k.oi){const m=c.model,ns=m&&m.__nsp,nt=m&&m.__ntp;if(ns||nt){const nowT=performance.now()/1000,e=INT?{r:.45+.3*Math.sin(nowT*1.3)}:eng(c),kmh=INT?(.35+.3*Math.sin(nowT*.9))*240:Math.abs(c.vf)*3.6,a=Math.min(1,dt*16);k.fs+=(clamp(kmh/240,0,1)-k.fs)*a;k.fr+=(clamp(e.r,0,1)-k.fr)*a;if(ns)ns.rotation.x=ckAng(k.fs,270);if(nt)nt.rotation.x=ckAng(k.fr,270);if(m.__dg)m.__dg(kmh,INT?'N':((state==='race'||state==='fin')?(c.vf<-1?'R':String(e.g||'N')):'N'))}return}
+function cockpitUpd(c,dt){const k=c.ck;if(!k)return;try{ckHandUpd(c,dt)}catch(e){if(!k.hE){k.hE=1;console.error('hands',e)}}if(k.oi){const panel=k.g.userData, speed=INT?90:Math.abs(c.vf)*3.6;
+ if(panel.speedNeedle){const n=panel.speedNeedle;n.pivot.rotation.z=-ckAng(clamp(speed/n.max,0,1),n.sweep)}
+ if(panel.digital){const value=String(Math.round(speed)),gear=INT?'N':c.vf<0?'R':String(eng(c).g||'N');if(k.st!==value||k.gt!==gear){panel.digital.draw(gear,value);k.st=value;k.gt=gear}}
+ const m=c.model,ns=m&&m.__nsp,nt=m&&m.__ntp;if(ns||nt){const nowT=performance.now()/1000,e=INT?{r:.45+.3*Math.sin(nowT*1.3)}:eng(c),kmh=INT?(.35+.3*Math.sin(nowT*.9))*240:Math.abs(c.vf)*3.6,a=Math.min(1,dt*16);k.fs+=(clamp(kmh/240,0,1)-k.fs)*a;k.fr+=(clamp(e.r,0,1)-k.fr)*a;if(ns)ns.rotation.x=ckAng(k.fs,270);if(nt)nt.rotation.x=ckAng(k.fr,270);if(m.__dg)m.__dg(kmh,INT?'N':((state==='race'||state==='fin')?(c.vf<-1?'R':String(e.g||'N')):'N'))}return}
  try{if(k.fin||INT)ckNavDraw(c,dt)}catch(e){}
  if(!k.g.visible)k.g.visible=true;
  if(k.hza){const hx=!!(c.hz&&hzOn);if(hx!==k.hzs){k.hzs=hx;k.hza.forEach(o=>o.material.color.setHex(hx?0x3dff70:0x0c2a14))}}
@@ -15002,14 +15113,15 @@ $('gAct').onclick=()=>{if(gcat==='lv'){if(lvCur()){lvEquip(null);toast('リバ�
 const ICAT=[['hw','ハンドル',HWS],['dl','スピードメーター',DTH],['gg','ゲージ',GGS],['sh','シフター',SHF],['hb','ハンドブレーキ',HBK],['st','シート',SEATS],['hn','ハーネス',HRN],['ac','アクセサリー',ACCS],['nv','ナビ',NVS]];
 let ict=null,isel={};const icL=k=>ICAT.find(c=>c[0]===k)[2],ICZ={ac:42,sh:52,hb:52,gg:56,hn:62,nv:50};
 function icS(){if(!S.ico||typeof S.ico!=='object')S.ico={};const e=icE(me.ti);ICAT.forEach(c=>{const L=c[2],k=c[0],o=(Array.isArray(S.ico[k])?S.ico[k]:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<L.length);if(!o.includes(0))o.push(0);S.ico[k]=o;if(!o.includes(e[k]))e[k]=0});return S}
-function giBuildHot(){const hs=me.ck&&me.ck.hs||{};$('giH').innerHTML=ICAT.filter(c=>hs[c[0]]).map(c=>`<button class="gh${ict===c[0]?' on':''}" data-k="${c[0]}" style="display:none"><i></i><span>${c[1]}</span></button>`).join('');$('giH').querySelectorAll('.gh').forEach(b=>b.onclick=e=>{e.stopPropagation();giPick(b.dataset.k)})}
+function giBuildHot(){const hs=me.ck&&me.ck.hs||{};const parts=$('giParts');parts.innerHTML='<option value="">パーツを選択</option>'+ICAT.filter(c=>hs[c[0]]).map(c=>'<option value="'+c[0]+'">'+c[1]+'</option>').join('');parts.value=ict||'';parts.onchange=()=>{if(parts.value)giPick(parts.value)};
+ $('giH').innerHTML=ICAT.filter(c=>hs[c[0]]).map(c=>`<button class="gh${ict===c[0]?' on':''}" data-k="${c[0]}" style="display:none"><i></i><span>${c[1]}</span></button>`).join('');$('giH').querySelectorAll('.gh').forEach(b=>b.onclick=e=>{e.stopPropagation();giPick(b.dataset.k)})}
 function icRebuild(){const c=me;if(c.ck){const g=c.ck.g;c.model.remove(g);g.traverse(o=>{try{if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material))o.material.dispose()}catch(e){}})}c.ck=null;c.acc=null;try{cockpitAdd(c)}catch(e){console.error('cockpit',e)}if(c.ck)c.ck.g.visible=true;giBuildHot()}
 function giPick(k){try{giPick0(k)}catch(e){console.error(e);toast('エラー: '+(e&&e.message||e))}}
 function giPick0(k){icS();if(ICP){ICP=null;icRebuild()}ict=k;isel[k]=icE(me.ti)[k]|0;const p=me.ck&&me.ck.hs[k],uk=me.model.userData.ck;if(p&&uk){const e=uk.cp,dx=p.x-e[0],dy=p.y-e[1],dz=p.z-e[2];giTg=[Math.atan2(dz,dx),Math.atan2(dy,Math.hypot(dx,dz))-.14,ICZ[k]||0]}$('giHint').style.display='none';$('giP').style.display='flex';giBuildHot();icUI()}
 function giClose(){if(ICP){ICP=null;icRebuild()}ict=null;giTg=null;$('giP').style.display='none';$('giHint').style.display='';giBuildHot()}
 function icUI(){icS();const k=ict;if(!k)return;const L=icL(k),own=S.ico[k],eq=icE(me.ti)[k],sel=isel[k];
  $('giM').textContent='所持金 Sc '+S.money.toLocaleString();$('giT').textContent=ICAT.find(c=>c[0]===k)[1];$('giD').textContent=L[sel].d||'';
- $('giL').innerHTML=L.map((x,i)=>`<div class="ic ${sel===i?'sel':''} ${eq===i?'eq':''}" data-i="${i}"><b>${x.n}</b><i>${eq===i?'装着中':own.includes(i)?'所持':(x.p?'Sc '+x.p.toLocaleString():'無料')}</i></div>`).join('');
+ $('giL').innerHTML=L.map((x,i)=>k==='st'&&me.ck?.oi&&x.sh?'':`<div class="ic ${sel===i?'sel':''} ${eq===i?'eq':''}" data-i="${i}"><b>${x.n}</b><i>${eq===i?'装着中':own.includes(i)?'所持':(x.p?'Sc '+x.p.toLocaleString():'無料')}</i></div>`).join('');
  const se=$('giL').querySelector('.sel');if(se&&se.scrollIntoView)try{se.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
  $('giL').querySelectorAll('.ic').forEach(e=>e.onclick=()=>{const i=+e.dataset.i;if(isel[k]===i)return;isel[k]=i;ICP=i===icE(me.ti)[k]?null:Object.assign({},icE(me.ti),{[k]:i});icRebuild();icUI()});
  const a=$('giAct'),x=L[sel],ow=own.includes(sel);a.textContent=eq===sel?'装着中':ow?'装着する':'購入して装着  Sc '+x.p.toLocaleString();a.disabled=eq===sel;a.style.opacity=(ow||S.money>=x.p)?1:.4}
@@ -15017,7 +15129,7 @@ $('giAct').onclick=()=>{icS();const k=ict;if(!k)return;const L=icL(k),i=isel[k],
 $('giX').onclick=giClose;
 $('gsIn').onclick=()=>{icS();ICP=null;ict=null;giYaw=-.45;giPit=-.22;giTg=null;giFov=0;INT=true;show('gint');$('giP').style.display='none';$('giHint').style.display='';icRebuild();$('giM').textContent='所持金 Sc '+S.money.toLocaleString()};
 $('giBack').onclick=()=>{INT=false;ICP=null;ict=null;giTg=null;$('giH').innerHTML='';cam.near=.2;cam.updateProjectionMatrix();swap(gc,gPv());show('gsel')};
-{const gI=$('gint');gI.addEventListener('pointerdown',e=>{if(e.target.closest('.gh,#giP,#giBack'))return;giDrag={x:e.clientX,y:e.clientY};giTg=null;try{gI.setPointerCapture(e.pointerId)}catch(_){}});
+{const gI=$('gint');gI.addEventListener('pointerdown',e=>{if(e.target.closest('.gh,#giP,#giTop'))return;giDrag={x:e.clientX,y:e.clientY};giTg=null;try{gI.setPointerCapture(e.pointerId)}catch(_){}});
  gI.addEventListener('pointermove',e=>{if(!giDrag)return;const dx=e.clientX-giDrag.x,dy=e.clientY-giDrag.y;giDrag.x=e.clientX;giDrag.y=e.clientY;giYaw-=dx*.0055;giPit=clamp(giPit+dy*.0045,-1.1,.9)});
  const up=()=>{giDrag=null};gI.addEventListener('pointerup',up);gI.addEventListener('pointercancel',up)}
 /* ナンバー編集(ガレージ) */
