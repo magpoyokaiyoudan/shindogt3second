@@ -496,6 +496,16 @@ body.race #tutSkip{top:calc(124px + env(safe-area-inset-top))}
 #opn.o3.lg .opFlash{animation-delay:.5s;top:60%}
 #opn.o3.lg .opSweep{animation-delay:.4s}
 #opn.o3.lg .opTap{animation-delay:1.5s;bottom:calc(11vh + env(safe-area-inset-bottom))}
+#vinylStudio{position:fixed;inset:0;z-index:1000001;display:grid;grid-template-columns:minmax(0,1fr) clamp(172px,25vw,290px);grid-template-rows:auto minmax(0,1fr);background:#20252b;color:#f3f4f6;font:14px system-ui;pointer-events:auto}
+#vinylStudio header,#vinylStudio aside,#vinylStudio .vsTools,#vinylStudio .vsCam{display:flex;gap:8px}
+#vinylStudio header{grid-column:1/-1;align-items:center;padding:8px 12px;background:#181b20}#vinylStudio header input{margin-right:auto;min-width:40px;width:24vw}
+#vinylStudio button,#vinylStudio input,#vinylStudio select{font:inherit;color:inherit;border:1px solid #58616b;background:#282d34;border-radius:5px;padding:5px;min-width:0}
+#vinylStudio .save,#vinylStudio button.active{color:#171a1e;background:#ffd66b}#vinylStudio button:disabled{opacity:.4}
+#vinylStudio .vsStage{position:relative;min-height:0;min-width:0}#vinylStudio canvas{display:block;width:100%;height:100%;touch-action:none}
+#vinylStudio .vsCam{position:absolute;top:10px;left:10px}#vinylStudio output{position:absolute;bottom:10px;left:10px;background:#15181dde;padding:5px 9px;border-radius:4px;pointer-events:none}
+#vinylStudio aside{padding:10px;flex-direction:column;overflow:auto}#vinylStudio label{display:flex;align-items:center;justify-content:space-between;gap:4px}#vinylStudio label input,#vinylStudio label select{width:65%}
+#vinylStudio .vsTools{flex-wrap:wrap}#vinylStudio .vsTools button{flex:1 1 40%}#vinylStudio input[type=color]{height:30px;padding:1px}
+@media(orientation:portrait){#vinylStudio{grid-template-columns:1fr;grid-template-rows:auto minmax(180px,1fr) minmax(140px,38%)}#vinylStudio header{gap:4px}#vinylStudio aside{display:grid;grid-template-columns:1fr 1fr;align-content:start}#vinylStudio header input{width:18vw}}
 </style><script src="graphics/three.min.js"></script><script src="graphics/art.js"></script><script src="graphics/relief.js"></script><script src="aero/fit.js"></script></head><body>
 <!-- ===== 起動の流れ（第41段階）: TAP TO START → シネマティック・オープニング → ロード画面 → メニュー =====
      最初のタップで音を有効にして、そのままメニューBGMをオープニングから流す（ロード中もメニューまで途切れずに続く）。 -->
@@ -3937,7 +3947,7 @@ function mergeStatic(g,keep,deep){
   for(const o of list){
    const m=o.material,geo=o.geometry;
    if(!ok(m)||o.renderOrder!==0||!o.visible||!geo||!geo.attributes||!geo.attributes.position)continue;
-   const k=m.uuid+(o.castShadow?'1':'0')+(o.receiveShadow?'1':'0');
+   if(o.userData.paintPart)continue;const k=m.uuid+(o.castShadow?'1':'0')+(o.receiveShadow?'1':'0');
    let e=by.get(k);if(!e)by.set(k,e={m:m,cs:o.castShadow,rs:o.receiveShadow,a:[]});e.a.push(o)}
   by.forEach(e=>{
    if(e.a.length<2)return;
@@ -5268,7 +5278,7 @@ function ktBuild(g,q,ty,pp,C){
   }
  };
  /* ---- 実行 ---- */
- hood(sp.hd);if(!roofWing)roof(sp.rf);if(sp.flap)flaps();if(sp.bar)lightBar();if(sp.fvent)fvent()}
+ const attach=(role,fn)=>{const at=g.children.length;fn();for(const child of g.children.slice(at))child.userData.paintPart=role};attach('hoodKit',()=>hood(sp.hd));if(!roofWing)attach('roofKit',()=>roof(sp.rf));if(sp.flap)attach('flap',flaps);if(sp.bar)attach('bar',lightBar);if(sp.fvent)attach('vent',fvent)}
 
 /* ホネダ・NSZ-typeS(NSX Type S): 全長4.49m・全幅1.94m・全高1.215m・ホイールベース2.63m。写真の正面・背面の幅と部品の位置、低く寝たノーズ・後ろへなだらかに下がる屋根・ダックテール付きのリアから作った外装シェル。mat 0=ボディ 1=ガラス 2=黒(下面) */
 function nxPaint(m){m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLP=position;');
@@ -6714,7 +6724,7 @@ function stApply(m,a,b,c){const B=m&&m.userData&&m.userData.stB;if(!B)return;con
  m.children.forEach(o=>{if(B.ws.has(o))return;let s0=o.userData.st0;if(!s0)s0=o.userData.st0={x:o.position.x,y:o.position.y,q:o.quaternion.clone()};const dx=s0.x-xm,dy=s0.y;o.position.x=xm+dx*co-dy*si;o.position.y=dx*si+dy*co+rm;if(th)o.quaternion.copy(qp).multiply(s0.q);else o.quaternion.copy(s0.q)});
  const ck=m.userData.ck;if(ck&&Array.isArray(ck.cp)){if(!ck.st0)ck.st0=[ck.cp[0],ck.cp[1]];const dx=ck.st0[0]-xm,dy=ck.st0[1];ck.cp[0]=xm+dx*co-dy*si;ck.cp[1]=dx*si+dy*co+rm}
  B.W.forEach(([o,sg,z0,fr])=>{o.rotation.x=sg*(fr?cf:cr);o.position.z=z0+sg*(fr?of:orr)});B.cur=rm}
-function carModel(col,ty,spid,pps){let _m;const lbI=lbRe(ty,pps);if(lbI!=null){ty=lbI;pps=Object.assign({},pps,{bk:0})}try{_m=carModel0(col,ty,spid,pps)}catch(e){console.warn('carModel fallback',e);_m=carModel0(col,ty===21?0:21,spid,pps)}try{carStance(_m,ty,pps)}catch(e){console.warn('stance',e)}try{if(pps)carPaint(_m,col,pps)}catch(e){console.warn('paint',e)}try{if(pps&&pps.lvk)lvApply(_m,pps.lvk,ty)}catch(e){console.warn('livery',e)}carSolid(_m);if(!PLB){try{carLite(_m,ty)}catch(e){console.warn('carLite',e)}}if(lbI!=null)_m.userData.lbI=lbI;try{gxPaintAll(_m)}catch(e){console.warn('gxPaint',e)}try{_m.traverse(o=>{if(o.isMesh&&o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(rdxPaint)})}catch(e){}return _m}
+function carModel(col,ty,spid,pps){const paintSettings=pps;let _m;const lbI=lbRe(ty,pps);if(lbI!=null){ty=lbI;pps=Object.assign({},pps,{bk:0})}try{_m=carModel0(col,ty,spid,pps)}catch(e){console.warn('carModel fallback',e);_m=carModel0(col,ty===21?0:21,spid,pps)}try{carStance(_m,ty,pps)}catch(e){console.warn('stance',e)}try{if(pps){carPaint(_m,col,pps);if(pps.pc)customPaint(_m,ty,Object.assign({},paintSettings,{sp:spid||0}),lbI!=null||[12,13,15].includes(paintSettings.bk))}}catch(e){console.warn('paint',e)}try{if(pps&&pps.lvk){const d=lvGet(pps.lvk);if(d&&Object.values(d.f||{}).some(Boolean))lvApply(_m,pps.lvk,ty);if(d?.stickers?.length)applyStickers(_m,d.stickers)}}catch(e){console.warn('livery',e)}carSolid(_m);if(!PLB){try{carLite(_m,ty)}catch(e){console.warn('carLite',e)}}if(lbI!=null)_m.userData.lbI=lbI;try{gxPaintAll(_m)}catch(e){console.warn('gxPaint',e)}try{_m.traverse(o=>{if(o.isMesh&&o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(rdxPaint)})}catch(e){}return _m}
 /* ===== GFX3: 車の塗装 =====
    メタリックの粒(近くで見るとキラキラ)をクリアコートの下に、雨の日は車体の上に水滴(クリアコートの面を凸凹にして光を拾う)。
    シェーダーが端末で使えなかったときは自動で元の塗装に戻す */
@@ -6759,8 +6769,8 @@ function fitParts(g,key,plain,wing,build){
   const buckets=new Map();
   function loft(material,rings,creased=false){
    if(rings.length<2)return;
-   let bucket=buckets.get(material);
-   if(!bucket){bucket={positions:[],indices:[]};buckets.set(material,bucket)}
+   const part=loft.part||(wing?'wing':'kit'),bucketKey=part+'/'+material;let bucket=buckets.get(bucketKey);
+   if(!bucket){bucket={positions:[],indices:[],material,part};buckets.set(bucketKey,bucket)}
    const {positions,indices}=bucket,base=positions.length/3,n=rings[0].length;
    const start=rings[0],end=rings[rings.length-1],axis=new T.Vector3();
    const v=p=>new T.Vector3(...p),normal=new T.Vector3();
@@ -6792,16 +6802,16 @@ function fitParts(g,key,plain,wing,build){
   }
   build(loft);
   parts=[];
-  for(const [material,{positions,indices}] of buckets){
+  for(const {material,part,positions,indices} of buckets.values()){
    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();geo.computeBoundingSphere();
-   parts.push({geo,material})
+   parts.push({geo,material,part})
   }
   fittedMeshes.set(key,parts)
  }
  const materials=ktMat(),group=new T.Group();group.name=wing?'Fitted wing':'Fitted aero';
- for(const {geo,material} of parts){
+ for(const {geo,material,part} of parts){
   const mesh=new T.Mesh(geo,material==='body'?plain:materials[material]||materials.cf);
-  mesh.castShadow=mesh.receiveShadow=true;mesh.userData[wing?'spP':'kit']=1;group.add(mesh)
+  mesh.castShadow=mesh.receiveShadow=true;mesh.userData.paintPart=part;mesh.userData[wing?'spP':'kit']=1;group.add(mesh)
  }
  g.add(group);return group
 }
@@ -6861,7 +6871,7 @@ function bodyFor(g,q,ty,C,sp,pp){
   const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
   const mix=lerp;
   function fascia(sign,s){
-   if(!s||bike)return;
+   if(!s||bike)return;loft.part=sign>0?'front':'rear';
    // Keep the perimeter on the outside of recesses in the bumper and turn
    // each section with the local tangent, including the wheel-facing returns.
    const half=profile.ends[sign>0?1:0],hull=[];
@@ -6896,7 +6906,7 @@ function bodyFor(g,q,ty,C,sp,pp){
    loft(face,band.map(({point,width:w,height:h})=>[point(-.105*unit,.015),point(.002,.008),point(w*.22,-h*.57),point(w*.48,-h*.86),point(w*.43,-h),point(-.105*unit,-h)]),true);
    loft(trim,band.map(({point,width:w,height:h})=>[point(-.09*unit,-h*.84),point(w*.47,-h*.84),point(w,-h),point(w-.004,-h-.012*unit),point(-.09*unit,-h-.012*unit)]),true);
    if(s.acc||s.chrome||s.bars)loft(s.acc||'ch',band.map(({point,width:w,height:h})=>[point(w*.19,-h*.40),point(w*.29,-h*.48),point(w*.28,-h*.55),point(w*.18,-h*.49)]),true);
-   if(front&&(s.canard||s.plate||s.vent)){
+   if(front&&(s.canard||s.plate||s.vent)){loft.part='canard';
     for(const side of [-1,1]){
      const wing=band.filter(r=>side*r.z>0&&r.t>=.40&&r.t<=.86);
      loft('cf',wing.map(({point,t,width:w,height:h},i)=>{
@@ -6905,7 +6915,7 @@ function bodyFor(g,q,ty,C,sp,pp){
      }),true)
     }
    }
-   if(s.diff){
+   if(s.diff){loft.part='diff';
     const mid=band.filter(row=>Math.abs(row.z)<=q.hw*.61&&row.t<.80);
     if(mid.length>1){
      loft(s.dc||'cf',mid.map(({x,y,z,height:h})=>[[x+.24*unit,y-h+.012,z],[x+.06*unit,y-h-.008,z],[x-.012,y-h-.003,z],[x-.012,y-h-.015,z],[x+.24*unit,y-h,z]]),true);
@@ -6919,7 +6929,7 @@ function bodyFor(g,q,ty,C,sp,pp){
    }
   }
   fascia(1,sp.fr);fascia(-1,sp.rr);
-  const side=sp.sd;
+  loft.part='side';const side=sp.sd;
   if(side||bike&&(sp.fr||sp.rr||sp.fe)){
    const points=bike?p.sides.filter(Boolean):profile.sill,rail=profile&&profile.rail;
    for(const dir of [-1,1]){
@@ -6940,7 +6950,7 @@ function bodyFor(g,q,ty,C,sp,pp){
   }
   if(sp.fe&&!bike){
    for(const [j,levels] of profile.arches.entries()){
-    const level=j===1?sp.fe.f:sp.fe.r;if(!level)continue;
+    loft.part=j===1?'ffl':'rfl';const level=j===1?sp.fe.f:sp.fe.r;if(!level)continue;
     const sections=levels[clamp(level,1,3)-1],width=unit*[0,.038,.069,.105][level];
     for(const dir of [-1,1]){
      const rings=sections.map(([x,y,ox,oy,z0,z1,z2,z3],i)=>{
@@ -8730,8 +8740,9 @@ function specOf0(ci,ov){const b=CARS[ci];const t=ov||tnOf(ci);if(!t.sp&&!t.en&&!
 const ptBase=t=>XK.map(k=>((t&&t[k])|0).toString(36)).join('')+((t&&/^P\d{1,2}$/.test(t.lvk||''))?'^'+t.lvk:'')+((t&&plOk(t.pl))?'~'+plStr(plOk(t.pl)):''),ptDec=str=>{const o={};{const m0=String(str||'').split('~')[0],ix=m0.indexOf('^'),lv=ix>=0?m0.slice(ix+1):'';if(/^P\d{1,2}$/.test(lv))o.lvk=lv}XK.forEach((k,i)=>{o[k]=Math.max(0,Math.min(PC[k].length-1,(parseInt(String(str||'')[i],36)||0)))});{const q=String(str||'').split('~')[1],pl=plDec(q);if(pl)o.pl=pl}return o};
 /* 足回り(車高・キャンバー・オフセット)・塗装の質感・ホイール/キャリパー色・ナンバー角度も相手に送る。pt の3番目の区切り(~)に入れる(古い版は無視する) */
 const PTX=['rh2','cb2','of2','rh2r','cb2r','of2r','fin','wc','kc','npa','npb','npr'];
-const ptStr=t=>{let a=ptBase(t);const x=PTX.map(k=>{const v=t&&t[k];return v==null||!isFinite(v)?'':String(+(+v).toFixed(3))});if(x.some(v=>v!=='')){if(a.indexOf('~')<0)a+='~';a+='~'+x.join(',')}return a};
-const ptObj=str=>{const o=ptDec(str),x=String(str||'').split('~')[2];if(x)x.split(',').forEach((v,i)=>{if(PTX[i]&&v!==''&&isFinite(v))o[PTX[i]]=+v});return o};
+const paintNetKeys=['kit','front','rear','diff','canard','side','ffl','rfl','wing','hoodKit','roofKit','flap','bar','vent','hood','roof','deck','doorL','doorR','nose','tail'];
+const ptStr=t=>{let a=ptBase(t);const x=PTX.map(k=>{const v=t&&t[k];return v==null||!isFinite(v)?'':String(+(+v).toFixed(3))});if(x.some(v=>v!=='')){if(a.indexOf('~')<0)a+='~';a+='~'+x.join(',')}if(t?.pc){const cs=paintNetKeys.map(k=>t.pc[paintSlot(k,t)]).map(c=>Number.isInteger(c)?c.toString(16):'');if(cs.some(Boolean)){while(a.split('~').length<3)a+='~';a+='~'+cs.join(',')+':'+(t.sp|0)}}return a};
+const ptObj=str=>{const o=ptDec(str),x=String(str||'').split('~')[2];if(x)x.split(',').forEach((v,i)=>{if(PTX[i]&&v!==''&&isFinite(v))o[PTX[i]]=+v});const pc=String(str||'').split('~')[3];if(pc){o.pc={};const [cols,wing]=pc.split(':');if(/^\d{1,2}$/.test(wing||''))o.sp=Number(wing);cols.split(',').forEach((v,i)=>{if(paintNetKeys[i]&&/^[0-9a-f]{1,6}$/i.test(v))o.pc[paintSlot(paintNetKeys[i],o)]=parseInt(v,16)})}return o};
 CARS.forEach((_,i)=>tnOf(i));
 const COLS=[0xb01e28,0x1f4fa3,0xdcdcdc,0x18181a,0xd08a1c];
 /* 541: 車ごとの色(ガレージの「カラー」で決める)。未設定の車は今までの色(S.col)。オンラインでは k=0x1000000|色 で送る */
@@ -10202,7 +10213,46 @@ function locate(c){let best=1e9,bi=c.idx;
  c.s=bi*DS+al;if(PT)c.lap=c.s>=FINL?2:1;c.prog=(c.lap-1)*L+c.s;const ry=Y[bi]+slope[bi]*al+(FUJI?rmpH(c.s):0),ad=Math.abs(c.d);
  c.roadY=ad<=(PT?99:15)?ry:lerp(ry,-.2,clamp((ad-15)/(3+Y[bi]*2.2),0,1));if(DKM&&COURSES[CUR].dk)c.roadY=dkRoadY(c,c.roadY)}
 let lapBT=0;function lapBanner(n,t,bst){const e=$('lapB2');e.innerHTML='LAP '+n+'<small>'+fmt(t)+(bst?'  BEST':'')+'</small>';e.classList.add('on');clearTimeout(lapBT);lapBT=setTimeout(()=>e.classList.remove('on'),2200)}
+function taRouteStart(c){
+ const start=PT?COURSES[CUR].G:0,end=PT?FINL:L,length=end-start;
+ const count=Math.max(8,Math.min(180,Math.round(length/160)));
+ const gates=[];
+ for(let j=1;j<count;j++){
+  const i=Math.min(N-1,Math.round((start+length*j/count)/DS));
+  if(gates[gates.length-1]!==i)gates.push(i)
+ }
+ c.taRoute={gates,next:0,x:c.x,z:c.z,valid:true};
+}
+function taRouteStep(c,dt){
+ if(!TA||!c.isP||c.fin)return;
+ if(!c.taRoute){
+  if(PT){taRouteStart(c);if(Math.abs(c.s-COURSES[CUR].G)>24)c.taRoute.valid=false}
+  return
+ }
+ const r=c.taRoute,dx=c.x-r.x,dz=c.z-r.z;
+ if(Math.hypot(dx,dz)>Math.max(5,(Math.hypot(c.vf||0,c.vl||0)+30)*dt+2.5))r.valid=false;
+ const i=r.gates[r.next];
+ if(r.valid&&i!=null&&Math.abs(c.idx-i)<=Math.max(4,Math.ceil(Math.hypot(dx,dz)/DS)+2)){
+  const p=P[i],t=Tn[i],right=Rt[i],a=(r.x-p.x)*t.x+(r.z-p.z)*t.z,b=(c.x-p.x)*t.x+(c.z-p.z)*t.z;
+  if(a<=0&&b>=0&&b>a){
+   const f=-a/(b-a),lat=(r.x+dx*f-p.x)*right.x+(r.z+dz*f-p.z)*right.z-OFv(i);
+   const surface=Y[i]+(FUJI?rmpH(i*DS):0);
+   if(Math.abs(lat)<=W+2.2&&Math.abs(c.y-surface)<9)r.next++
+  }
+ }
+ r.x=c.x;r.z=c.z
+}
+function taRouteFinish(c){
+ const r=c.taRoute,ms=Math.round((PT?raceT:raceT-c.lapS)*1000);
+ if(r&&r.valid&&r.next===r.gates.length&&Math.abs(c.d)<=W+2.2&&Math.abs(c.y-c.roadY)<9&&validTaTime(ms)){
+  const score={ms,from:PT?0:c.lapS,to:raceT};
+  if(!c.taVerified||score.ms<c.taVerified.ms)c.taVerified=score
+ }
+}
+function validTaTime(t){return Number.isFinite(t)&&t>20000&&t<3600000}
+function removedTaTime(t){return Number.isFinite(t)&&t>=1000&&t<=20000}
 function crossed(c){if(c.lap<=c.maxLap)return;c.maxLap=c.lap;
+ if(TA&&c.isP){if(c.lap>1)taRouteFinish(c);if(!PT)taRouteStart(c)}
  if(c.lap===1)c.lapS=raceT;else{const lt=raceT-c.lapS;if(TA&&c.isP)(c.seg||(c.seg=[])).push([c.lapS,raceT]);c.best=Math.min(c.best,lt);c.lapS=raceT;if(c.isP)(c.lapT||(c.lapT=[])).push(lt);if(c.isP&&c.lap<=LP())lapBanner(c.lap-1,lt,lt<=c.best)}
  if(c.lap>LP()&&!c.fin){c.fin=true;c.ft=raceT;if(c.isP){G3.fin&&G3.fin(c);state='fin';fT=3.5;c.auto=true;$('cd').textContent='FINISH'}}}
 function stand(){const o=cars.slice().sort((a,b)=>a.fin&&b.fin?a.ft-b.ft:a.fin?-1:b.fin?1:b.prog-a.prog);o.forEach((c,i)=>c.rank=i+1)}
@@ -10643,7 +10693,7 @@ function step(c,dt){if(c.cw>0){c.in.t=0;c.in.b=0;c.in.s=0;c.in.h=0}if(c.gDis){c.
  if(dsl>0){const dv=c.vl*DRR*dsl*i.t*dt;c.vf+=c.vl*dv/Math.max(c.vf,5);c.vl-=dv}
  c.th+=wy*dt;const cs=Math.cos(c.th),sn=Math.sin(c.th);
  c.x+=(c.vf*cs-c.vl*sn)*dt;c.z+=(c.vf*sn+c.vl*cs)*dt;
- const l0=c.lap;locate(c);if(c.lap>l0)crossed(c);
+ const l0=c.lap;locate(c);taRouteStep(c,dt);if(c.lap>l0)crossed(c);
  if(c.gL){const r=Rt[c.idx],sh=(c.gL*(W+GUT*.5)-c.d)*Math.min(1,dt*12);c.x+=r.x*sh;c.z+=r.z*sh;c.d+=sh;c.vl*=Math.exp(-dt*6)} /* 溝の中心へレールのように固定 */
  if(chCar(c)||c.fh>0||c.fvy||c.tR||c.tP||c.rfT>0||c.cw>0)chFlyStep(c,dt);if(!((c.fh||0)>3))wallHit(c);if(C1B)try{bldStep(c,dt)}catch(e){console.warn('bldStep',e)}if(FUJI&&!c.traffic)fjUp(c,dt);
  if(PT){const eb=L-6,sb=3;if(c.s>eb){const k=c.s-eb,t=Tn[N-1];c.x-=t.x*k;c.z-=t.z*k;if(c.vf>0)c.vf*=Math.max(0,1-dt*8)}else if(c.s<sb&&c.idx<4){const k=sb-c.s,t=Tn[0];c.x+=t.x*k;c.z+=t.z*k;if(c.vf<0)c.vf*=Math.max(0,1-dt*8)}}}
@@ -14687,7 +14737,7 @@ $('cBack').onclick=()=>{if(G3.dkPick){G3.dkPick=0;PK=null;swap();show('menu');tr
 let gc=0,gcat='sp',gsel={sp:0,en:0};
 const CATS=[['sp','スポイラー'],['tr','タイヤ'],['wh','ホイール'],['st','車高・キャンバー'],['cl','カラー'],['lv','リバリー'],['ff','Fフェンダー'],['rf','Rフェンダー'],['sk','スカート'],['bk','ボディキット'],['en','エンジン'],['np','ナンバー']];
 const GL=()=>gcat==='bk'?PBK.map((part,i)=>i===1?Object.assign({},part,{n:CARS[gc].n+' 専用エアロ',d:CS[gc].bike?'車体に沿って取り付ける専用サイドカウル':'バンパーの輪郭に合わせたフロントリップ、サイドスカート、リアディフューザー'}):part):PC[gcat],ownK=(t,c)=>c==='sp'?t.po:c==='en'?t.eo:t[c+'o'],gselOf=t=>{const o={};CATS.forEach(c=>o[c[0]]=t[c[0]]|0);return o};
-const gPv=()=>{const o=Object.assign({},gsel),t0=tnOf(gc),p=gcat==='np'&&gpl?gpl:t0.pl;if(p)o.pl=p;['rh2','cb2','of2','rh2r','cb2r','of2r','c','fin','wc','kc','npa','npb','npr','lvk'].forEach(k=>{o[k]=t0[k]});return o};let gpl=null;
+const gPv=()=>{const o=Object.assign({},gsel),t0=tnOf(gc),p=gcat==='np'&&gpl?gpl:t0.pl;if(p)o.pl=p;['rh2','cb2','of2','rh2r','cb2r','of2r','c','fin','wc','kc','npa','npb','npr','lvk','pc'].forEach(k=>{o[k]=t0[k]});return o};let gpl=null;
 $('gCat').innerHTML=CATS.map(c=>`<button class="btn sm" data-c="${c[0]}">${c[1]}</button>`).join('')+'<button class="btn sm" id="gSnd">🔊 音</button>';
 $('gCat').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{gcat=b.dataset.c;garUI()});
 function effTxt(cat,i,ci){const b=CARS[ci];if(!i)return cat==='en'?'最高速 '+Math.round(b.vmax*3.6)+'km/h（この車の純正）':'標準';
@@ -14721,7 +14771,239 @@ function npAngUI(){const t=tnOf(gc),box=$('npAng');if(!box)return;const nm=['前
  $('naF').onclick=()=>{GNPF='front'};$('naB').onclick=()=>{GNPF='rear'};$('naR').onclick=()=>{K.forEach(k=>t[k]=0);sync();re()}}
 /* ===== 541: ガレージ「カラー」: 色の面(横=色相・上=淡い/下=暗い・右端=白〜黒)を指でなぞって選ぶ。車ごとに保存(無料)。
    上の◀▶で塗る場所(車・ホイール・キャリパー)、下の◀▶で車の塗装の質感(ツヤあり・メタリック・パール・マット) ===== */
-const CLP=[['車','c'],['ホイール','wc'],['キャリパー','kc']],CLF=['ツヤあり','メタリック','パール','マット'];let clPi=0;
+const PARTS=[['キット一式','kit'],['フロントエアロ','front'],['リアエアロ','rear'],['ディフューザー','diff'],['カナード','canard'],['サイドスカート','side'],['前フェンダー','ffl'],['後フェンダー','rfl'],['ウイング','wing'],['フードエアロ','hoodKit'],['ルーフエアロ','roofKit'],['泥よけ','flap'],['ライトバー','bar'],['フェンダーベント','vent'],['ボンネット','hood'],['ルーフ','roof'],['トランク・リアゲート','deck'],['左ドア','doorL'],['右ドア','doorR'],['純正フロントバンパー','nose'],['純正リアバンパー','tail']];
+function paintSlot(k,t){
+ const bk=t.bk|0;
+ if(['hood','roof','deck','doorL','doorR','nose','tail'].includes(k))return k;
+ const id=k==='wing'&&t.sp?'s'+t.sp:k==='side'&&!bk?'s'+(t.sk|0):k==='ffl'||k==='rfl'?bk+'.'+(t[k==='ffl'?'ff':'rf']|0):bk;
+ return k+'_'+id
+}
+function customPaint(root,ty,t,fullKit){
+ const pc=t.pc||{},body=root.userData.paint,paint=new Set(body?.c||[]),q=CS[ty];
+ const color=k=>pc[paintSlot(k,t)],has=k=>Number.isInteger(color(k));
+ const panelKeys=['hood','roof','deck','doorL','doorR','nose','tail'];
+ const baseKit=fullKit&&has('kit')?color('kit'):null,panelOn=panelKeys.some(has)||baseKit!=null;
+ root.updateMatrixWorld(true);
+ const inv=new T.Matrix4().copy(root.matrixWorld).invert(),tintCache=new Map();
+ function tinted(m,value){
+  const key=m.uuid+':'+value;
+  if(!tintCache.has(key)){const mat=m.clone();mat.color.setHex(value).convertSRGBToLinear();mat.onBeforeCompile=m.onBeforeCompile;mat.customProgramCacheKey=m.customProgramCacheKey;mat.userData.vinylSurface=true;tintCache.set(key,mat)}
+  return tintCache.get(key)
+ }
+ root.traverse(o=>{
+  if(!o.isMesh)return;
+  const role=o.userData.paintPart;
+  if(role){
+   const value=has(role)?color(role):t.bk&&!(role==='wing'&&t.sp)&&has('kit')?color('kit'):null;
+   if(value!=null){o.material=Array.isArray(o.material)?o.material.map(m=>tinted(m,value)):tinted(o.material,value)}
+   return
+  }
+  if(!panelOn)return;
+  const mats=Array.isArray(o.material)?o.material:[o.material];
+  if(!mats.some(m=>paint.has(m)||o.userData.bm==='body'))return;
+  const g=o.geometry,p=g.attributes.position;if(!p)return;
+  const rel=new T.Matrix4().multiplyMatrices(inv,o.matrixWorld),v=new T.Vector3(),v2=new T.Vector3(),v3=new T.Vector3(),cen=new T.Vector3();
+  const indices=g.index?.array,groups=g.groups.length?g.groups:[{start:0,count:indices?indices.length:p.count,materialIndex:0}];
+  const buckets=new Map(),resultMats=[],cab=q.c||[.19,.69],roof=q.rz||[.30,.60];
+  for(const gr of groups){
+   const base=mats[gr.materialIndex]||mats[0],eligible=paint.has(base)||o.userData.bm==='body';
+   for(let j=gr.start;j<gr.start+gr.count;j+=3){
+    const a=indices?indices[j]:j,b=indices?indices[j+1]:j+1,c=indices?indices[j+2]:j+2;let m=base;
+    if(eligible){
+     v.fromBufferAttribute(p,a).applyMatrix4(rel);v2.fromBufferAttribute(p,b).applyMatrix4(rel);v3.fromBufferAttribute(p,c).applyMatrix4(rel);
+     cen.copy(v).add(v2).add(v3).multiplyScalar(1/3);const n=v2.sub(v).cross(v3.sub(v)).normalize(),x=cen.x/q.L+.5,z=Math.abs(cen.z)/q.hw;
+     let k='';
+     if(x>.86&&cen.y<q.r*1.86)k='nose';
+     else if(x<.15&&cen.y<q.r*1.88)k='tail';
+     else if(n.y>.32&&z<.89&&x>=cab[1]-.035&&cen.y>q.r*1.45)k='hood';
+     else if(n.y>.35&&x>roof[0]-.025&&x<roof[1]+.025&&cen.y>q.r*2.1)k='roof';
+     else if(x<cab[0]+.06&&cen.y>q.r*1.65&&(n.y>.28||n.x<-.70))k='deck';
+     else if(Math.abs(n.z)>.57&&cen.x>q.bx+q.r&&cen.x<q.ax-q.r&&cen.y>q.cl+.055)k=cen.z<0?'doorL':'doorR';
+     if(k&&has(k))m=tinted(base,color(k));else if(baseKit!=null)m=tinted(base,baseKit)
+    }
+    if(!buckets.has(m))buckets.set(m,[]);buckets.get(m).push(a,b,c)
+   }
+  }
+  if(![...buckets.keys()].some(m=>m.userData.vinylSurface))return;
+  const ng=new T.BufferGeometry();for(const k in g.attributes)ng.setAttribute(k,g.attributes[k]);
+  const ix=[];for(const [mat,list] of buckets){ng.addGroup(ix.length,list.length,resultMats.length);for(const v of list)ix.push(v);resultMats.push(mat)}
+  ng.setIndex(ix);ng.boundingSphere=g.boundingSphere;ng.boundingBox=g.boundingBox;o.geometry=ng;o.material=resultMats;
+  for(const m of resultMats)if(m.userData.vinylSurface&&body&&!body.c.includes(m))body.c.push(m)
+ })
+}
+function stickerTargets(root){
+ const paint=new Set(root.userData.paint?.c||[]),list=[],wheels=new Set((root.userData.w||[]).map(w=>w.steer));
+ root.traverseVisible(o=>{
+  if(!o.isMesh||o.userData.sticker||o.isSkinnedMesh||!o.geometry.attributes.position)return;
+  for(let p=o;p;p=p.parent)if(wheels.has(p))return;
+  const mats=Array.isArray(o.material)?o.material:[o.material];
+  const allowed=mats.map(m=>m&&m.visible!==false&&(paint.has(m)||m.userData.vinylSurface||o.userData.paintPart||/^(body|bump|box|door|nxc)$/.test(o.userData.bm||'')));
+  if(allowed.some(Boolean))list.push({o,allowed})
+ });
+ return list
+}
+function stickerGeo(root,targets,s){
+ const ctr=new T.Vector3(...s.p),n=new T.Vector3(...s.n).normalize();
+ const up=Math.abs(n.y)>.85?new T.Vector3(0,0,-1):new T.Vector3(0,1,0);
+ const xAxis=up.cross(n).normalize().applyAxisAngle(n,s.angle*Math.PI/180),yAxis=n.clone().cross(xAxis);
+ const hw=Math.max(.008,s.w/2),hh=Math.max(.008,s.h/2),depth=Math.min(.34,Math.max(.035,Math.max(hw,hh)*.36));
+ const pos=[],uv=[],inv=new T.Matrix4().copy(root.matrixWorld).invert();
+ for(const {o,allowed} of targets){
+  const g=o.geometry,attr=g.attributes.position,ix=g.index?.array,rel=new T.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+  if(!g.boundingSphere)g.computeBoundingSphere();
+  const sphere=g.boundingSphere.clone().applyMatrix4(rel);if(sphere.center.distanceTo(ctr)>sphere.radius+Math.hypot(hw,hh,depth))continue;
+  const groups=g.groups.length?g.groups:[{start:0,count:ix?ix.length:attr.count,materialIndex:0}];
+  const coords=new Float32Array(attr.count*3),v=new T.Vector3();
+  for(let k=0;k<attr.count;k++){v.fromBufferAttribute(attr,k).applyMatrix4(rel).sub(ctr);coords[k*3]=v.dot(xAxis);coords[k*3+1]=v.dot(yAxis);coords[k*3+2]=v.dot(n)}
+  for(const gr of groups){
+   if(!allowed[Array.isArray(o.material)?gr.materialIndex:0])continue;
+   for(let j=gr.start;j<gr.start+gr.count;j+=3){
+    const a=(ix?ix[j]:j)*3,b=(ix?ix[j+1]:j+1)*3,c=(ix?ix[j+2]:j+2)*3;
+    if((coords[b]-coords[a])*(coords[c+1]-coords[a+1])-(coords[b+1]-coords[a+1])*(coords[c]-coords[a])<=.00000001)continue;
+    let outside=false;for(let k=0;k<3;k++){const bound=[hw,hh,depth][k],lo=Math.min(coords[a+k],coords[b+k],coords[c+k]),hi=Math.max(coords[a+k],coords[b+k],coords[c+k]);if(lo>bound||hi< -bound){outside=true;break}}
+    if(outside)continue;
+    let poly=[a,b,c].map(i=>[coords[i],coords[i+1],coords[i+2]]);
+    for(let k=0;k<3;k++)for(const side of [-1,1]){
+     const bound=[hw,hh,depth][k],out=[];
+     for(let i=0;i<poly.length;i++){
+      const a=poly[i],b=poly[(i+1)%poly.length],da=bound-side*a[k],db=bound-side*b[k];
+      if(da>=0)out.push(a);if((da>=0)!==(db>=0))out.push(a.map((v,j)=>v+(b[j]-v)*da/(da-db)))
+     }poly=out
+    }
+    for(let i=1;i+1<poly.length;i++)for(const p of [poly[0],poly[i],poly[i+1]]){
+     v.copy(ctr).addScaledVector(xAxis,p[0]).addScaledVector(yAxis,p[1]).addScaledVector(n,p[2]+.0009);
+     pos.push(v.x,v.y,v.z);uv.push(p[0]/(2*hw)+.5,p[1]/(2*hh)+.5)
+    }
+   }
+  }
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g
+}
+function stickerTexture(s,ready){
+ const cv=document.createElement('canvas');cv.width=cv.height=512;const ctx=cv.getContext('2d'),tx=new T.CanvasTexture(cv);
+ tx.encoding=T.sRGBEncoding;ctx.fillStyle='#fff';
+ if(s.kind==='image'&&/^data:image\/(png|jpeg|webp);base64,/.test(s.image||'')){
+  const im=new Image();im.onload=()=>{ctx.drawImage(im,0,0,512,512);tx.needsUpdate=true;ready?.()};im.src=s.image
+ }else if(s.kind==='text'){
+  ctx.font='bold 220px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.save();ctx.translate(256,256);ctx.scale(496/Math.max(1,ctx.measureText(s.text||'RACING').width),2);ctx.fillText(s.text||'RACING',0,0);ctx.restore()
+ }else if(s.kind==='circle'){ctx.beginPath();ctx.arc(256,256,255,0,2*Math.PI);ctx.fill()}
+ else if(s.kind==='stripe'){ctx.fillRect(0,0,512,306);ctx.fillRect(0,365,512,90)}
+ else if(s.kind==='check'){for(let i=0;i<8;i++)for(let j=0;j<4;j++)if((i+j)%2===0)ctx.fillRect(i*64,j*128,64,128)}
+ else if(s.kind==='bolt'||s.kind==='flame'){
+  const pts=s.kind==='bolt'?[[.53,0],[.12,.6],[.45,.55],[.21,1],[.93,.34],[.57,.4],[.85,0]]:[[0,.8],[.22,.52],[.14,.65],[.52,.28],[.38,.56],[.99,.05],[.67,.61],[.83,.51],[.43,.91],[.13,1]];
+  ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x*512,y*512):ctx.moveTo(x*512,y*512));ctx.closePath();ctx.fill()
+ }else ctx.fillRect(0,0,512,512);
+ return tx
+}
+function stickerMesh(root,targets,s,i,ready){
+ const geo=stickerGeo(root,targets,s);
+ const mat=new T.MeshBasicMaterial({color:new T.Color(s.color||'#ffffff').convertSRGBToLinear(),map:stickerTexture(s,ready),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+ const m=new T.Mesh(geo,mat);m.renderOrder=20+i;m.userData.sticker=true;root.add(m);return m
+}
+function applyStickers(root,items){
+ if(!Array.isArray(items)||!items.length)return;
+ root.updateMatrixWorld(true);const ts=stickerTargets(root);
+ items.forEach((s,i)=>{if(Array.isArray(s.p)&&Array.isArray(s.n)&&s.w>0&&s.h>0)stickerMesh(root,ts,s,i)})
+}
+function vinylStudio(editId){
+ if(document.getElementById('vinylStudio'))return;
+ const old=lvGet(editId),kit=gPv(),ci=gc,design=old?JSON.parse(JSON.stringify(old)):{n:CARS[ci].n+' バイナル',f:{}};
+ const layers=design.stickers||(design.stickers=[]);
+ const root=document.createElement('section');root.id='vinylStudio';root.setAttribute('role','dialog');root.setAttribute('aria-label','バイナル工房');root.innerHTML=`
+ <header><strong>バイナル工房</strong><input data-id="name" aria-label="デザイン名" maxlength="40"><button data-id="cancel">閉じる</button><button class="save" data-id="save">保存して装着</button></header>
+ <div class="vsStage"><canvas data-id="view"></canvas><div class="vsCam"><button data-id="orbit">視点回転</button><button data-id="minus" aria-label="縮小">−</button><button data-id="plus" aria-label="拡大">＋</button></div><output data-id="hint"></output></div>
+ <aside><label>バイナル素材<select data-id="kind"><option value="stripe">ストライプ</option><option value="flame">フレイム</option><option value="bolt">稲妻</option><option value="check">チェッカー</option><option value="rect">四角</option><option value="circle">楕円</option><option value="text">文字</option><option value="image">自分の画像</option></select></label>
+ <input data-id="words" aria-label="バイナルの文字" maxlength="40" value="RACING" hidden><input data-id="file" type="file" accept="image/png,image/jpeg,image/webp" aria-label="画像を選択" hidden>
+ <div class="vsTools"><button data-id="place">＋ 新しく貼る</button><button data-id="move">選択して移動</button></div>
+ <label>色<input type="color" data-id="color" value="#ffffff"></label>
+ <label>幅<input type="range" data-id="w" min=".02" max="5" step=".01" value=".75"></label>
+ <label>高さ<input type="range" data-id="h" min=".02" max="3" step=".01" value=".25"></label>
+ <label>回転<input type="range" data-id="angle" min="-180" max="180" step="1" value="0"></label>
+ <label>レイヤー<select data-id="layers" aria-label="編集するレイヤー"></select></label>
+ <div class="vsTools"><button data-id="down">背面へ</button><button data-id="up">前面へ</button><button data-id="copy">複製</button><button data-id="remove">削除</button></div>
+ </aside>`;
+ document.body.appendChild(root);
+ const ui=Object.fromEntries([...root.querySelectorAll('[data-id]')].map(e=>[e.dataset.id,e]));
+ ui.name.value=design.n;
+ let renderer,model;try{
+  renderer=new T.WebGLRenderer({canvas:ui.view,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(1.75,devicePixelRatio||1));renderer.outputEncoding=T.sRGBEncoding;
+  model=carModel(carCol(ci),ci,kit.sp||0,Object.assign({},kit,{lvk:null}));
+  if(old&&Object.values(old.f||{}).some(Boolean))lvApply(model,editId,ci)
+ }catch(e){root.remove();renderer?.dispose();toast('3Dプレビューを開けませんでした');return}
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,.015,100),q=CS[lbRe(ci,kit)??ci];
+ scene.background=new T.Color(0x343a43);scene.environment=sc.environment;scene.add(model,new T.HemisphereLight(0xffffff,0x8c9aa7,1.25));
+ const light=new T.DirectionalLight(0xffffff,2.2);light.position.set(3,6,4);scene.add(light);
+ model.updateMatrixWorld(true);const targets=stickerTargets(model),objects=targets.map(t=>t.o),targetMap=new Map(targets.map(t=>[t.o,t.allowed]));
+ const meshes=layers.map((s,i)=>stickerMesh(model,targets,s,i,redraw)),ray=new T.Raycaster(),ndc=new T.Vector2();
+ let selected=layers.length-1,mode=layers.length?'move':'place',yaw=.36,pitch=.22,distance=q.L*1.48,drag=null,imageData='',imageAspect=1,frame=0,dirty=-1,closed=false;
+ const labels=Object.fromEntries([...ui.kind.options].map(o=>[o.value,o.textContent]));
+ function status(msg){ui.hint.textContent=msg}
+ function setMode(m){mode=m;for(const k of ['orbit','move','place'])ui[k].classList.toggle('active',m===k);
+  status(m==='orbit'?'ドラッグで車を回転':m==='place'?'貼りたい位置をタップ':'バイナルをタップして選択し、ドラッグで移動')}
+ function disposeMesh(m){model.remove(m);m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}
+ function props(){return {kind:ui.kind.value,color:ui.color.value,w:+ui.w.value,h:+ui.h.value,angle:+ui.angle.value,text:ui.words.value||'RACING',...(ui.kind.value==='image'?{image:imageData}:{})}}
+ function list(){
+  ui.layers.replaceChildren();layers.forEach((s,i)=>ui.layers.add(new Option((i+1)+' · '+(s.kind==='text'?s.text:labels[s.kind]),String(i))));
+  ui.layers.selectedIndex=selected;
+  for(const k of ['remove','copy','up','down'])ui[k].disabled=selected<0;
+  ui.up.disabled=selected<0||selected===layers.length-1;ui.down.disabled=selected<=0;
+  meshes.forEach((m,i)=>m.renderOrder=20+i)
+ }
+ function controls(){const s=layers[selected];if(!s)return;for(const k of ['kind','w','h','angle','color'])ui[k].value=s[k];ui.words.value=s.text||'RACING';imageData=s.image||'';ui.words.hidden=s.kind!=='text';ui.file.hidden=s.kind!=='image'}
+ function choose(i){selected=i;controls();list();setMode('move')}
+ function redraw(){if(frame||closed)return;frame=requestAnimationFrame(()=>{
+  frame=0;if(closed)return;
+  if(dirty>=0&&meshes[dirty]){const m=meshes[dirty];m.geometry.dispose();m.geometry=stickerGeo(model,targets,layers[dirty]);dirty=-1}
+  const w=Math.max(1,ui.view.clientWidth),h=Math.max(1,ui.view.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  const y=q.r*1.8;camera.position.set(Math.sin(yaw)*Math.cos(pitch)*distance,y+Math.sin(pitch)*distance,Math.cos(yaw)*Math.cos(pitch)*distance);camera.lookAt(0,y,0);camera.updateMatrixWorld();
+  renderer.render(scene,camera)
+ })}
+ function pick(e){const b=ui.view.getBoundingClientRect();ndc.set(2*(e.clientX-b.left)/b.width-1,1-2*(e.clientY-b.top)/b.height);ray.setFromCamera(ndc,camera);
+  const hit=ray.intersectObjects(objects,false).find(h=>targetMap.get(h.object)[Array.isArray(h.object.material)?h.face.materialIndex:0]);
+  if(!hit)return null;
+  const n=hit.face.normal.clone().applyNormalMatrix(new T.Matrix3().getNormalMatrix(hit.object.matrixWorld));if(n.dot(ray.ray.direction)>0)n.negate();
+  return {p:model.worldToLocal(hit.point.clone()).toArray(),n:n.transformDirection(new T.Matrix4().copy(model.matrixWorld).invert()).toArray()}
+ }
+ function add(s){if(lvCount(design).n>=LVMAX){status('レイヤーの上限に達しました');return false}layers.push(s);meshes.push(stickerMesh(model,targets,s,layers.length-1,redraw));choose(layers.length-1);redraw();return true}
+ ui.view.onpointerdown=e=>{
+  if(drag)return;ui.view.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,move:false};
+  if(mode==='orbit')return;const hit=pick(e);if(!hit)return;
+  if(mode==='place'){if(ui.kind.value==='image'&&!imageData){status('画像を選んでください');return}drag.move=add(Object.assign(props(),hit))}
+  else{
+   const hits=ray.intersectObjects(meshes,false);
+   const first=hits.find(h=>h.distance<=ray.ray.origin.distanceTo(new T.Vector3(...hit.p))+.015);
+   if(first)choose(meshes.indexOf(first.object));
+   drag.move=selected>=0;
+   if(drag.move&&!first){Object.assign(layers[selected],hit);dirty=selected;redraw()}
+  }};
+ ui.view.onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;
+  if(mode==='orbit'){yaw-=(e.clientX-drag.x)*.009;pitch=clamp(pitch+(e.clientY-drag.y)*.007,-.20,1.55)}
+  else if(drag.move){const hit=pick(e);if(hit){Object.assign(layers[selected],hit);dirty=selected}}
+  drag.x=e.clientX;drag.y=e.clientY;redraw()};
+ ui.view.onpointerup=ui.view.onpointercancel=()=>{drag=null};
+ function zoom(k){distance=clamp(distance*k,q.L*.42,q.L*3.4);redraw()}
+ ui.plus.onclick=()=>zoom(.83);ui.minus.onclick=()=>zoom(1.2);ui.view.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?.92:1.08)};
+ ui.orbit.onclick=()=>setMode('orbit');ui.place.onclick=()=>setMode('place');ui.move.onclick=()=>setMode('move');
+ ui.kind.onchange=()=>{ui.words.hidden=ui.kind.value!=='text';ui.file.hidden=ui.kind.value!=='image';setMode('place')};
+ ui.file.onchange=async()=>{const f=ui.file.files[0];if(!f)return;const url=URL.createObjectURL(f);
+  try{const im=new Image();im.src=url;await im.decode();if(closed)return;const cv=document.createElement('canvas'),scale=Math.min(1,768/Math.max(im.width,im.height));
+   cv.width=Math.max(1,Math.round(im.width*scale));cv.height=Math.max(1,Math.round(im.height*scale));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);imageAspect=cv.width/cv.height;imageData=cv.toDataURL('image/webp',.92);ui.h.value=+ui.w.value/imageAspect;ui.color.value='#ffffff';setMode('place')
+  }catch(e){status('画像を読み込めませんでした')}finally{URL.revokeObjectURL(url)}};
+ for(const k of ['w','h','angle','color','words'])ui[k].oninput=()=>{
+  if(mode==='place'||selected<0)return;const s=layers[selected],m=meshes[selected];
+  if(k==='color'){s.color=ui.color.value;m.material.color.set(s.color).convertSRGBToLinear()}
+  else if(k==='words'){s.text=ui.words.value;m.material.map.dispose();m.material.map=stickerTexture(s);list()}
+  else{s[k]=+ui[k].value;dirty=selected}redraw()};
+ ui.layers.onchange=()=>choose(ui.layers.selectedIndex);
+ ui.copy.onclick=()=>{if(selected>=0)add(JSON.parse(JSON.stringify(layers[selected])))};
+ ui.remove.onclick=()=>{if(selected<0)return;dirty=-1;disposeMesh(meshes.splice(selected,1)[0]);layers.splice(selected,1);selected=Math.min(selected,layers.length-1);controls();list();redraw()};
+ for(const [k,step] of [['up',1],['down',-1]])ui[k].onclick=()=>{const j=selected+step;if(j<0||j>=layers.length)return;for(const arr of [layers,meshes])[arr[selected],arr[j]]=[arr[j],arr[selected]];selected=j;dirty=selected;list();redraw()};
+ function close(){closed=true;cancelAnimationFrame(frame);observer.disconnect();meshes.forEach(disposeMesh);renderer.dispose();renderer.forceContextLoss();root.remove()}
+ ui.cancel.onclick=()=>close();ui.save.onclick=()=>{design.n=ui.name.value.trim()||'マイバイナル';const id=editId&&editId[0]==='U'?editId:lvNewId();
+  if(!lvPut(id,design))return;close();lvSt().ed=id;lvEquip(id);toast('バイナルを保存して装着しました')};
+ const observer=new ResizeObserver(redraw);observer.observe(ui.view);list();controls();setMode(mode);redraw()
+}
+const CLP=[['車','c'],['ホイール','wc'],['キャリパー','kc'],...PARTS],CLF=['ツヤあり','メタリック','パール','マット'];let clPi=0;
 function cpkCol(u,v){const W=.92;let r,g,b;if(u>=W){const l=1-v;r=g=b=l}else{const h=u/W*6,i=Math.floor(h)%6,f=h-Math.floor(h),q=1-f,P=[[1,f,0],[q,1,0],[0,1,f],[0,q,1],[f,0,1],[1,0,q]][i];[r,g,b]=P;
   if(v<.5){const t=v*2;r=1+(r-1)*t;g=1+(g-1)*t;b=1+(b-1)*t}else{const t=1-(v-.5)*2;r*=t;g*=t;b*=t}}
  return(Math.round(r*255)<<16)|(Math.round(g*255)<<8)|Math.round(b*255)}
@@ -14730,19 +15012,19 @@ function cpkDraw(cv,mk){const x=cv.getContext('2d'),w=cv.width,h=cv.height;if(!c
 function clUI(){const t=tnOf(gc);$('gNp').style.display='none';$('gL').style.display='';
  $('gM').textContent='所持金 Sc '+S.money.toLocaleString();$('gN').textContent=CARS[gc].n;$('gB').innerHTML=barsHTML(specOf(gc,gPv()));
  $('gCat').querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('act',b.dataset.c==='cl'));
- const P=CLP[clPi],key=P[1],cur=t[key]!=null?t[key]:(key==='c'?carCol(gc):null);
- $('gL').innerHTML=`<div class="cpk"><div class="cph"><button class="cpa" id="cpA">❮</button><b>${P[0]}</b><button class="cpa" id="cpB">❯</button></div>
+ const P=CLP[clPi],key=P[1],isPart=clPi>=3,slot=isPart?paintSlot(key,t):key,store=isPart?(t.pc||(t.pc={})):t,cur=store[slot]!=null?store[slot]:(key==='c'?carCol(gc):null);
+ $('gL').innerHTML=`<div class="cpk"><div class="cph"><button class="cpa" id="cpA">❮</button><select id="cpTarget" aria-label="塗装するパーツ">${CLP.map(([n],i)=>'<option value="'+i+'"'+(i===clPi?' selected':'')+'>'+n+'</option>').join('')}</select><button class="cpa" id="cpB">❯</button></div>
 <canvas id="cpC" width="360" height="180"></canvas>
 <div class="cph"><button class="cpa" id="cpF0" ${key!=='c'?'disabled':''}>❮</button><b>${key==='c'?CLF[t.fin|0]:'メイン'}</b><button class="cpa" id="cpF1" ${key!=='c'?'disabled':''}>❯</button></div>
 <div class="cpv"><i id="cpSw" style="background:${cur==null?'transparent':'#'+(cur>>>0).toString(16).padStart(6,'0')}"></i><span id="cpHx">${cur==null?'純正の色':'#'+(cur>>>0).toString(16).padStart(6,'0').toUpperCase()}</span>${key!=='c'?'<button class="btn sm" id="cpN">純正に戻す</button>':''}</div>
-<small>色の面をなぞると、その場で車に反映されます（無料・この車だけ）</small></div>`;
+<small>色を選び、指を離して車体に反映します（無料・この車だけ）</small></div>`;
  const a=$('gAct');a.textContent='色を全部元に戻す';a.disabled=false;a.style.opacity=1;
- const cv=$('cpC');cpkDraw(cv,t[key+'P']);
+ $('cpTarget').onchange=e=>{clPi=+e.target.value;clUI()};const cv=$('cpC');cpkDraw(cv,isPart?null:t[key+'P']);
  $('cpA').onclick=()=>{clPi=(clPi+CLP.length-1)%CLP.length;clUI()};$('cpB').onclick=()=>{clPi=(clPi+1)%CLP.length;clUI()};
  const fin=d=>{t.fin=((t.fin|0)+d+CLF.length)%CLF.length;save();swap(gc,gPv());clUI()};if(key==='c'){$('cpF0').onclick=()=>fin(-1);$('cpF1').onclick=()=>fin(1)}
- if($('cpN'))$('cpN').onclick=()=>{delete t[key];delete t[key+'P'];save();swap(gc,gPv());clUI()};
+ if($('cpN'))$('cpN').onclick=()=>{delete store[slot];delete t[key+'P'];save();swap(gc,gPv());clUI()};
  let drag=false;const pick=e=>{const r=cv.getBoundingClientRect(),u=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),v=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)),c=cpkCol(u,v);
-  t[key]=c;t[key+'P']=[u,v];cpkDraw(cv,[u,v]);$('cpSw').style.background='#'+c.toString(16).padStart(6,'0');$('cpHx').textContent='#'+c.toString(16).padStart(6,'0').toUpperCase();try{carTint(me.model,key,c)}catch(_){}};
+  store[slot]=c;if(!isPart)t[key+'P']=[u,v];cpkDraw(cv,[u,v]);$('cpSw').style.background='#'+c.toString(16).padStart(6,'0');$('cpHx').textContent='#'+c.toString(16).padStart(6,'0').toUpperCase();try{carTint(me.model,key,c)}catch(_){}};
  cv.onpointerdown=e=>{drag=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}pick(e)};cv.onpointermove=e=>{if(drag)pick(e)};
  cv.onpointerup=cv.onpointercancel=()=>{if(!drag)return;drag=false;save();swap(gc,gPv());$('gB').innerHTML=barsHTML(specOf(gc,gPv()))}}
 /* 出来上がった車の塗装・ホイール・キャリパーの材質を集める(この車専用に複製)。色をその場で変える・質感を当てる */
@@ -14755,7 +15037,7 @@ function carPaint(m,col,pp){if(!m)return;const lin=new T.Color(col).convertSRGBT
   if(w.spin)w.spin.traverse(o=>{if(!o.isMesh||!o.visible||!o.material||Array.isArray(o.material))return;if(o.material===MT.tire||o.material===MT.disc)return;for(let p=o;p&&p!==w.spin;p=p.parent)if(!p.visible)return;o.material=dup(o.material);rim.push(o.material)})});
  m.userData.paint={c:paint,wc:[...new Set(rim)],kc:[...new Set(cal)]};
  if(pp&&pp.wc!=null)carTint(m,'wc',pp.wc);if(pp&&pp.kc!=null)carTint(m,'kc',pp.kc)}
-function carTint(m,key,c){const P=m&&m.userData&&m.userData.paint;if(!P||!P[key])return;const col=new T.Color(c).convertSRGBToLinear();P[key].forEach(mt=>{mt.color.copy(col);if(key!=='c'&&mt.map){mt.map=null;mt.needsUpdate=true}})}
+function carTint(m,key,c){const P=m&&m.userData&&m.userData.paint;if(!P||!P[key])return;const col=new T.Color(c).convertSRGBToLinear();P[key].forEach(mt=>{if(key==='c'&&mt.userData.vinylSurface)return;mt.color.copy(col);if(key!=='c'&&mt.map){mt.map=null;mt.needsUpdate=true}})}
 function garUI(){{const lv=$('gLv');if(lv&&gcat!=='lv')lv.style.display='none'}if(gcat==='lv'){lvUI();return}if(gcat==='np'){npUI();return}if(gcat==='st'){stUI();return}if(gcat==='cl'){clUI();return}$('gNp').style.display='none';$('gL').style.display='';const t=tnOf(gc),cat=gcat,L=GL(),own=ownK(t,cat),eq=cat==='sp'?t.sp:cat==='en'?t.en:t[cat],sel=gsel[cat]|0,st=$('gL').scrollTop;
  $('gM').textContent='所持金 Sc '+S.money.toLocaleString();$('gN').textContent=CARS[gc].n;$('gB').innerHTML=barsHTML(specOf(gc,gPv()));
  $('gCat').querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('act',b.dataset.c===cat));
@@ -14819,12 +15101,19 @@ function lvFacePv(cv,code,fw,fh){const x=cv.getContext('2d');x.clearRect(0,0,cv.
 function lvIdx(){const st=lvSt();if(!st.idx){try{st.idx=JSON.parse(localStorage.getItem('shindo_lvi')||'[]')}catch(e){st.idx=[]}if(!Array.isArray(st.idx))st.idx=[]}return st.idx}
 function lvIdxSave(){try{localStorage.setItem('shindo_lvi',JSON.stringify(lvIdx()))}catch(e){}}
 function lvGet(id){if(!id)return null;if(id[0]==='P'){const p=lvPresets()[id];return p||null}const st=lvSt();if(st.mem.has(id))return st.mem.get(id);let r=null;try{r=JSON.parse(localStorage.getItem('shindo_lv_'+id)||'null')}catch(e){}if(r){if(!r.f)r.f={};st.mem.set(id,r)}return r}
-function lvPut(id,r){r.v=(r.v|0)+1;r.t=Date.now();lvSt().mem.set(id,r);let ok=true;try{localStorage.setItem('shindo_lv_'+id,JSON.stringify(r))}catch(e){ok=false}
- const I=lvIdx(),e=I.find(q=>q.id===id);if(e){e.n=r.n}else I.unshift({id,n:r.n});lvIdxSave();if(!ok)toast('端末の保存容量がいっぱいで保存できませんでした。使っていないリバリーを削除してください',4200);return ok}
+function lvPut(id,r){
+ const key='shindo_lv_'+id,I=lvIdx(),ix=I.findIndex(e=>e.id===id),list=I.slice(),entry={id,n:r.n};
+ if(ix<0)list.unshift(entry);else list[ix]=entry;
+ const next=Object.assign({},r,{v:(r.v|0)+1,t:Date.now()});
+ try{const before=localStorage.getItem(key);localStorage.setItem(key,JSON.stringify(next));
+  try{localStorage.setItem('shindo_lvi',JSON.stringify(list))}catch(e){if(before==null)localStorage.removeItem(key);else localStorage.setItem(key,before);throw e}
+ }catch(e){toast('端末に保存できませんでした。空き容量を確認してください',4200);return false}
+ lvSt().idx=list;lvSt().mem.set(id,next);return true
+}
 function lvDel(id){try{localStorage.removeItem('shindo_lv_'+id)}catch(e){}lvSt().mem.delete(id);const I=lvIdx(),k=I.findIndex(q=>q.id===id);if(k>=0)I.splice(k,1);lvIdxSave();
  try{for(const ci in (S.tn||{})){const t=S.tn[ci];if(t&&t.lvk===id)delete t.lvk}save()}catch(e){}}
 function lvNewId(){return 'U'+Date.now().toString(36).slice(-5)+Math.random().toString(36).slice(2,7)}
-function lvCount(r){let n=0,unk=0;for(const f of LVORD){if(r.f&&r.f[f]){const P=lvParse(r.f[f]);n+=P.n;unk+=P.unk}}return {n,unk}}
+function lvCount(r){let n=r.stickers?.length||0,unk=0;for(const f of LVORD){if(r.f&&r.f[f]){const P=lvParse(r.f[f]);n+=P.n;unk+=P.unk}}return {n,unk}}
 /* ---- 車に貼る ---- */
 function lvGeo(m){const P=m.userData&&m.userData.paint;if(!P||!P.c||!P.c.length)return null;const set=new Set(P.c);m.updateMatrixWorld(true);
  const inv=new T.Matrix4().copy(m.matrixWorld).invert(),b=new T.Box3(),tb=new T.Box3();
@@ -14923,6 +15212,25 @@ function lvCur(){const t=tnOf(gc);return t.lvk||null}
 function lvEquip(id){const t=tnOf(gc);if(id)t.lvk=id;else delete t.lvk;save();swap(gc,gPv());lvUI()}
 function lvCopy(s){let ok=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s);ok=true}}catch(e){}
  if(!ok){try{const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e){}}return ok}
+function downloadVinyl(r){
+ const url=URL.createObjectURL(new Blob([JSON.stringify({format:'shindo-vinyl-1',n:r.n,f:r.f,stickers:r.stickers})],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download=(r.n||'vinyl')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
+}
+async function importVinyl(file){
+ if(!file)return;
+ try{
+  const r=JSON.parse(await file.text()),vec=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
+  if(r.format!=='shindo-vinyl-1'||!Array.isArray(r.stickers)||typeof r.n!=='string')throw Error();
+  const f={};for(const k of LVORD){const v=r.f?.[k];if(v!=null){if(typeof v!=='string'||lvParse(v).errs.length)throw Error();f[k]=v}}
+  for(const s of r.stickers){
+   if(!s||!['stripe','flame','bolt','check','rect','circle','text','image'].includes(s.kind)||!vec(s.p)||!vec(s.n)||!Number.isFinite(s.angle)||!Number.isFinite(s.w)||!Number.isFinite(s.h)||s.w<=0||s.h<=0||!/^#[0-9a-f]{6}$/i.test(s.color))throw Error();
+   if(s.kind==='image'&&!/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(s.image))throw Error();
+   if(s.kind==='text'&&typeof s.text!=='string')throw Error()
+  }
+  const design={n:r.n.slice(0,40),f,stickers:r.stickers};if(lvCount(design).n>LVMAX)throw Error();
+  const id=lvNewId();if(lvPut(id,design)){lvEquip(id);toast('デザインを読み込みました')}
+ }catch(e){toast('バイナル工房のデザインファイルを選んでください')}
+}
 function lvExportAll(r){let s='#SHINDO-LIVERY 1 '+String(r.n||'').replace(/\n/g,' ')+'\n';for(const f of LVORD){if(r.f[f]){s+='@'+f+'\n'+r.f[f]}}return s}
 function lvImportText(txt){/* 全面まとめての形式(@L @R @T @F @B)なら面ごとに分ける */const out={};let cur=null,any=false;for(const ln of String(txt).replace(/\r/g,'').split('\n')){const m=ln.trim().match(/^@([LRTFB])\b/);if(m){cur=m[1];out[cur]='';any=true;continue}if(cur)out[cur]+=ln+'\n'}return any?out:null}
 function lvPvInto(cv,r,f){const fw=f==='T'?1130:f==='F'||f==='B'?580:1000,fh=f==='T'?424:f==='F'||f==='B'?290:312;lvFacePv(cv,r&&r.f[f],fw,fh)}
@@ -14931,9 +15239,9 @@ function lvUI(){const st=lvSt(),box=$('gLv');if(!box)return;$('gL').style.displa
  $('gCat').querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('act',b.dataset.c==='lv'));
  const a=$('gAct');a.textContent='リバリーを外す';a.disabled=!lvCur();a.style.opacity=lvCur()?1:.4;
  const cur=lvCur(),cr=lvGet(cur),I=lvIdx();
- let h='<div class="lvCur"><span>装着中</span><b>'+(cr?lvEsc(cr.n):'なし')+'</b></div><div class="lvTabs"><button data-t="pre" class="'+(st.tab==='pre'?'on':'')+'">プリセット</button><button data-t="my" class="'+(st.tab==='my'?'on':'')+'">マイリバリー</button><button data-t="ed" class="'+(st.tab==='ed'?'on':'')+'">コード入力</button></div>';
+ let h='<button id="openStudio" class="lvBig">3D バイナル工房を開く</button><div class="lvCur"><span>装着中</span><b>'+(cr?lvEsc(cr.n):'なし')+'</b></div><div class="lvTabs"><button data-t="pre" class="'+(st.tab==='pre'?'on':'')+'">プリセット</button><button data-t="my" class="'+(st.tab==='my'?'on':'')+'">マイリバリー</button><button data-t="ed" class="'+(st.tab==='ed'?'on':'')+'">コード入力</button></div>';
  if(st.tab==='pre'){h+='<div class="lvGrid">'+LVPRE.map(id=>{const p=lvPresets()[id],c=lvCount(p);return'<div class="lvCard'+(cur===id?' on':'')+'" data-id="'+id+'"><canvas width="240" height="75" data-pv="'+id+'"></canvas><b>'+lvEsc(p.n)+'</b><small>'+c.n.toLocaleString()+'枚</small><div class="lvCb"><button data-eq="'+id+'">'+(cur===id?'装着中':'装着')+'</button><button data-dup="'+id+'">複製して編集</button></div></div>'}).join('')+'</div>'}
- else if(st.tab==='my'){h+='<button class="lvBig" id="lvNew">＋ 新しいリバリーを作る</button>';
+ else if(st.tab==='my'){h+='<button class="lvBig" id="lvNew">＋ 新しいリバリーを作る</button><label>デザインを読み込む <input type="file" id="lvDesignFile" accept=".json,application/json"></label>';
   h+=I.length?'<div class="lvList">'+I.map(e=>{const r=lvGet(e.id);if(!r)return'';const c=lvCount(r);return'<div class="lvRow'+(cur===e.id?' on':'')+'"><canvas width="160" height="50" data-pv="'+e.id+'"></canvas><div class="lvRi"><b>'+lvEsc(r.n)+'</b><small>'+c.n.toLocaleString()+' / '+LVMAX.toLocaleString()+'枚</small></div><div class="lvRb"><button data-eq="'+e.id+'">'+(cur===e.id?'装着中':'装着')+'</button><button data-ed="'+e.id+'">編集</button><button data-ex="'+e.id+'">書き出し</button><button data-rn="'+e.id+'">名前</button><button data-dl="'+e.id+'" class="red">削除</button></div></div>'}).join('')+'</div>':'<div class="lvNote">まだありません。「新しいリバリーを作る」か、プリセットを「複製して編集」してください。</div>'}
  else{let id=st.ed;if(!id||!lvGet(id)||id[0]==='P'){id=I[0]&&I[0].id;st.ed=id}
   if(!id){h+='<div class="lvNote">編集するリバリーがありません。</div><button class="lvBig" id="lvNew">＋ 新しいリバリーを作る</button>'}
@@ -14948,7 +15256,7 @@ function lvUI(){const st=lvSt(),box=$('gLv');if(!box)return;$('gL').style.displa
    h+='<div class="lvBtns"><button id="lvExF">この面のコードをコピー</button><button id="lvExA">全面まとめてコピー</button></div>';
    h+='<div class="lvMsg" id="lvMsg">'+st.msg+'</div>';
    h+='<div class="lvHelp">コードは FR Legends と同じ形式です（1行36文字: ID・X・Y・W・H・角度・RRGGBBAA・フラグ）。パーツ: 0002 四角／0003 円・楕円／0038 三角形／003C 曲線／003D 緩やかな曲線／003E 直線。FFFF はグループ。上の行が奥、下の行が手前。側面の横幅がサイズ1000です。1つのリバリーに最大 '+LVMAX.toLocaleString()+' 枚まで貼れます。</div>'}}
- box.innerHTML=h;st.msg='';
+ box.innerHTML=h;st.msg='';$('openStudio').onclick=()=>vinylStudio(lvCur());
  /* プレビュー */
  box.querySelectorAll('canvas[data-pv]').forEach(cv=>{const r=lvGet(cv.dataset.pv);if(!r)return;const x=cv.getContext('2d'),ck=cv.dataset.pv+'|'+(r.v|0)+'|'+cv.width;let t=st.pv.get(ck);if(!t){t=document.createElement('canvas');t.width=cv.width;t.height=cv.height;lvPvInto(t,r,'L');st.pv.set(ck,t);if(st.pv.size>60)st.pv.delete(st.pv.keys().next().value)}x.fillStyle='#2a2d33';x.fillRect(0,0,cv.width,cv.height);x.drawImage(t,0,0)});
  const fp=$('lvFpv');if(fp){const r=lvGet(st.ed),x=fp.getContext('2d');x.fillStyle='#2a2d33';x.fillRect(0,0,fp.width,fp.height);x.strokeStyle='rgba(255,255,255,.12)';x.beginPath();x.moveTo(fp.width/2,0);x.lineTo(fp.width/2,fp.height);x.moveTo(0,fp.height/2);x.lineTo(fp.width,fp.height/2);x.stroke();const t=document.createElement('canvas');t.width=fp.width;t.height=fp.height;lvPvInto(t,r,st.face);x.drawImage(t,0,0)}
@@ -14957,12 +15265,12 @@ function lvUI(){const st=lvSt(),box=$('gLv');if(!box)return;$('gL').style.displa
  q('.lvTabs button').forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;lvUI()});
  q('[data-eq]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.eq;if(lvCur()===id)return;lvEquip(id);toast('リバリーを装着しました: '+lvGet(id).n)});
  q('.lvCard').forEach(c=>c.onclick=()=>{const id=c.dataset.id;if(lvCur()!==id){lvEquip(id);toast('リバリーを装着しました: '+lvGet(id).n)}});
- q('[data-dup]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=lvGet(b.dataset.dup),id=lvNewId(),r={n:p.n+'（コピー）',f:Object.assign({},p.f)};if(lvPut(id,r)){st.ed=id;st.tab='ed';st.face='L';lvUI();toast('マイリバリーに複製しました')}});
- q('[data-ed]').forEach(b=>b.onclick=()=>{st.ed=b.dataset.ed;st.tab='ed';lvUI()});
- q('[data-ex]').forEach(b=>b.onclick=()=>{const r=lvGet(b.dataset.ex);const ok=lvCopy(lvExportAll(r));toast(ok?'全面のコードをコピーしました（@L @R などの区切り付き）':'コピーできませんでした',2600)});
+ q('[data-dup]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=lvGet(b.dataset.dup),id=lvNewId(),r={n:p.n+'（コピー）',f:Object.assign({},p.f)};vinylStudio(b.dataset.dup)});
+ q('[data-ed]').forEach(b=>b.onclick=()=>vinylStudio(b.dataset.ed));
+ q('[data-ex]').forEach(b=>b.onclick=()=>{const r=lvGet(b.dataset.ex);if(r.stickers?.length){downloadVinyl(r);return}const ok=lvCopy(lvExportAll(r));toast(ok?'全面のコードをコピーしました（@L @R などの区切り付き）':'コピーできませんでした',2600)});
  q('[data-rn]').forEach(b=>b.onclick=()=>{const r=lvGet(b.dataset.rn),n=prompt('リバリーの名前',r.n);if(n==null)return;r.n=String(n).trim().slice(0,30)||r.n;lvPut(b.dataset.rn,r);lvUI()});
  q('[data-dl]').forEach(b=>b.onclick=()=>{const id=b.dataset.dl,r=lvGet(id);if(!confirm('「'+r.n+'」を削除しますか？（元に戻せません）'))return;const was=lvCur()===id;lvDel(id);if(st.ed===id)st.ed=null;if(was)swap(gc,gPv());lvUI()});
- const nb=$('lvNew');if(nb)nb.onclick=()=>{const id=lvNewId(),r={n:'マイリバリー '+(lvIdx().length+1),f:{}};if(lvPut(id,r)){st.ed=id;st.tab='ed';st.face='L';lvUI()}};
+ if($('lvDesignFile'))$('lvDesignFile').onchange=e=>importVinyl(e.target.files[0]);const nb=$('lvNew');if(nb)nb.onclick=()=>vinylStudio(null);
  const es=$('lvEdS');if(es)es.onchange=()=>{st.ed=es.value;lvUI()};
  const ee=$('lvEdEq');if(ee)ee.onclick=()=>{if(lvCur()!==st.ed){lvEquip(st.ed);toast('リバリーを装着しました')}};
  q('.lvFaces button').forEach(b=>b.onclick=()=>{st.face=b.dataset.f;lvUI()});
@@ -14990,7 +15298,7 @@ function lvUI(){const st=lvSt(),box=$('gLv');if(!box)return;$('gL').style.displa
 $('bGar').onclick=()=>{gpl=null;gc=S.own.includes(S.car)&&!CARS[S.car].gone?S.car:S.own.find(i=>!CARS[i].gone);gcat='sp';const t=tnOf(gc);gsel=gselOf(t);$('gL').scrollTop=0;swap(gc,gPv());show('gsel')};
 $('gsOut').onclick=()=>{if(gcat==='np'||gcat==='lv'){gcat='sp';gpl=null}show('garage');garUI()};$('gsBack').onclick=()=>{swap();show('menu')};
 $('gBack').onclick=()=>{swap(gc,gPv());show('gsel')};$('gSnd').onclick=()=>engPreview();$('dSnd').onclick=()=>engPreview();
-$('gAct').onclick=()=>{if(gcat==='lv'){if(lvCur()){lvEquip(null);toast('リバリーを外しました')}return}if(gcat==='st'){const t=tnOf(gc);t.rh2=0;t.cb2=0;t.of2=0;delete t.rh2r;delete t.cb2r;delete t.of2r;save();try{stApply(me.model,{})}catch(e){}stUI();toast('車高・キャンバー・オフセットを元に戻しました');return}if(gcat==='cl'){const t=tnOf(gc);delete t.c;delete t.fin;delete t.wc;delete t.kc;save();swap(gc,gPv());clUI();toast('色を元に戻しました');return}if(gcat==='np'){const t=tnOf(gc),fi=gpl.f|0,ow=pfOwn(),fr=NPFR[fi],zz=gpl.z?1:0,needF=!ow.includes(fi),needZ=zz&&!S.pzo,cost=(needF?fr.p:0)+(needZ?NPZP:0);
+$('gAct').onclick=()=>{if(gcat==='lv'){if(lvCur()){lvEquip(null);toast('リバリーを外しました')}return}if(gcat==='st'){const t=tnOf(gc);t.rh2=0;t.cb2=0;t.of2=0;delete t.rh2r;delete t.cb2r;delete t.of2r;save();try{stApply(me.model,{})}catch(e){}stUI();toast('車高・キャンバー・オフセットを元に戻しました');return}if(gcat==='cl'){const t=tnOf(gc);delete t.pc;for(const k of ['c','fin','wc','kc','cP','wcP','kcP'])delete t[k];save();swap(gc,gPv());clUI();toast('色を元に戻しました');return}if(gcat==='np'){const t=tnOf(gc),fi=gpl.f|0,ow=pfOwn(),fr=NPFR[fi],zz=gpl.z?1:0,needF=!ow.includes(fi),needZ=zz&&!S.pzo,cost=(needF?fr.p:0)+(needZ?NPZP:0);
   if(S.money<cost){toast('所持金が足りません');return}
   if(cost){S.money-=cost;if(needF)ow.push(fi);if(needZ)S.pzo=1;moneyUI()}
   t.pl={a:gpl.a,h:gpl.h,n:gpl.n,f:fi,z:zz};save();swap(gc,gPv());npUI();toast(cost?'購入して装着しました'+(needF?': '+fr.n:'')+(needZ?(needF?' ＋ ':': ')+'字光式ナンバー':''):'ナンバーを装着しました',cost?2800:undefined);return}const t=tnOf(gc),cat=gcat,key=cat,own=ownK(t,cat),i=gsel[cat],x=GL()[i];if(x.only&&x.only!==CARS[gc].model){toast('トラック専用です');return}
@@ -17661,9 +17969,9 @@ try{if(!localStorage.getItem('gt3_fsw2')){['gt3ta','gt3tg'].forEach(k=>{try{cons
 try{if(!localStorage.getItem('gt3_lake2')){['gt3ta','gt3tg'].forEach(k=>{try{const o=JSON.parse(localStorage.getItem(k)||'{}');if(o&&typeof o==='object'&&'suwako' in o){delete o.suwako;localStorage.setItem(k,JSON.stringify(o))}}catch(e){}});localStorage.setItem('gt3_lake2','1')}}catch(e){}
 /* 547: ぴの・セレナ(車番7の隠しコード)の記録は無効。車番7の記録は、547以降に普通のアルフォートで出した印(a:1)が無いものを全部消す */
 const taPn=e=>!!e&&(e.c|0)===7&&!e.a;
-const taOk=e=>!!e&&typeof e.t==='number'&&isFinite(e.t)&&e.t>=3000&&e.t<3600000&&typeof e.n==='string'&&!taPn(e);
+const taOk=e=>!!e&&typeof e.t==='number'&&isFinite(e.t)&&validTaTime(e.t)&&typeof e.n==='string'&&!taPn(e);
 /* 端末の記録: ぴの・セレナと思われる記録とそのゴーストを消す */
-setTimeout(()=>{try{const o=taLoc(),g=taGLoc();let ch=0;for(const k of Object.keys(o))if(taPn(o[k])){delete o[k];delete g[k];ch=1}if(ch){taLocSave(o);taGSave(g)}}catch(e){}},0);
+setTimeout(()=>{try{const o=taLoc(),g=taGLoc();let ch=0;for(const k of Object.keys(o))if(taPn(o[k])||removedTaTime(o[k]?.t)){if(taPn(o[k])||removedTaTime(g[k]?.t))delete g[k];delete o[k];ch=1}for(const k of Object.keys(g))if(removedTaTime(g[k]?.t)){delete g[k];ch=1}if(ch){taLocSave(o);taGSave(g)}}catch(e){}},0);
 /* サーバーの記録: 見つけたぴの・セレナの記録(とゴースト)を消す */
 function taPnDel(key,all){try{for(const id of Object.keys(all||{}))if(taPn(all[id])){net.del('tt/'+key+'/'+id).catch(()=>{});net.del('ttg/'+key+'/'+id).catch(()=>{});delete all[id]}}catch(e){}}
 let taPnSweep=0;
@@ -17677,7 +17985,7 @@ async function taAuto(){
   if(!ACC||taAutoDone===ACC.code)return;taAutoDone=ACC.code;setTimeout(()=>{taPnAll()},4000);
   try{const loc=taLoc();
     for(const key of Object.keys(loc)){
-      const rec=loc[key];if(!rec||!(rec.t>=3000&&rec.t<3600000))continue;
+      const rec=loc[key];if(!rec||!validTaTime(rec.t)||taPn(rec))continue;
       const cur=await net.get('tt/'+key+'/'+ACC.code);
       if(taOk(cur)&&cur.t<=rec.t)continue;
       const o=RKL.find(x=>taKey(x.i,x.dn)===key);
@@ -17689,7 +17997,7 @@ const taGLoc=()=>{try{const o=JSON.parse(localStorage.getItem('gt3tg')||'{}');re
 const taGSave=o=>{try{localStorage.setItem('gt3tg',JSON.stringify(o))}catch(e){}};
 async function taSync(key,rec,lbl){
   const all=(await net.get('tt/'+key))||{};taPnDel(key,all);const cur=all[ACC.code],prev=taOk(cur)?cur.t:null;
-  const lg=taGLoc()[key],hasG=!!(lg&&lg.t===rec.t&&typeof lg.v==='string');
+  if(!rec||!validTaTime(rec.t)||taPn(rec))return {all,prev};const lg=taGLoc()[key],hasG=!!(lg&&lg.t===rec.t&&typeof lg.v==='string');
   if(prev==null||rec.t<prev||(rec.t===prev&&hasG&&!cur.g)){
     let g=0;
     if(hasG){try{await net.put('ttg/'+key+'/'+ACC.code,lg);g=1}catch(e){}}
@@ -17707,7 +18015,7 @@ async function taSync(key,rec,lbl){
 }
 let taTok=0;
 function taShowRes(){
-  const c=me,dn=COURSES[CUR].dn?1:0,key=taKey(CUR,dn),t=PT?c.ft:c.best,ms=Math.round(t*1000);
+  const c=me,dn=COURSES[CUR].dn?1:0,key=taKey(CUR,dn),ms=c.taVerified?.ms||0;
   let h='<table>';
   if(PT)h+='<tr class="me"><td>TIME</td><td>'+fmt(c.ft)+'</td></tr>';
   else{(c.lapT||[]).forEach((x,i)=>{h+='<tr class="'+(x===c.best?'me':'')+'"><td>LAP '+(i+1)+'</td><td>'+fmt(x)+'</td></tr>'});h+='<tr><td>TOTAL</td><td>'+fmt(c.ft)+'</td></tr>'}
@@ -17716,11 +18024,11 @@ function taShowRes(){
   $('pay').innerHTML='';$('rR').textContent='RETRY';
   const box=$('taRk');box.style.display='block';const tok=++taTok;
   show('res');
-  if(!(ms>0)){box.innerHTML='<div class="taMs">記録なし</div>';return}
+  if(!validTaTime(ms)){box.innerHTML='<div class="taMs">記録なし</div>';return}
   if(S.cheatAl&&(S.car===7||(c&&c.ti===7))){box.innerHTML='<div class="taMs">ぴの・セレナの記録は<br>タイムアタック・世界ランキングに残りません</div>';return}
-  const loc=taLoc(),old=loc[key],isPB=!old||ms<old.t;
+  const loc=taLoc(),old=loc[key],isPB=!old||!validTaTime(old.t)||ms<old.t;
   if(isPB){loc[key]={t:ms,c:S.car,k:myK()};if(S.car===7)loc[key].a=1;taLocSave(loc);
-    try{const sg=PT?(c.seg||[])[0]:(c.seg||[]).reduce((b,x)=>(!b||x[1]-x[0]<b[1]-b[0])?x:b,null),gp=sg&&ghPack(sg[0],sg[1]);if(gp){gp.t=ms;const gl=taGLoc();gl[key]=gp;taGSave(gl)}}catch(e){}}
+    try{const gp=ghPack(c.taVerified.from,c.taVerified.to);if(gp){gp.t=ms;const gl=taGLoc();gl[key]=gp;taGSave(gl)}}catch(e){}}
   const rec=loc[key];
   const GS=GH.sel,gc=(GS&&GS.key===key)?'<div class="taPb">👻 '+esc(GS.name)+'　'+(ms>GS.t?'+':'-')+(Math.abs(ms-GS.t)/1000).toFixed(3)+' 秒</div>':'';
   const head=(pb,t_)=>(pb?'<div class="taNew">🏁 自己ベスト更新！　'+fmt(t_/1000)+'</div>':'<div class="taPb">自己ベスト '+fmt(t_/1000)+'</div>')+gc;
