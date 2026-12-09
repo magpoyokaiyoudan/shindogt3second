@@ -1,0 +1,129 @@
+神道 -Shindo- 音源クレジット
+
+エンジン音・ドリフト音・衝突音・爆発音は、すべて実際の録音を使用しています（シンセサイザーで作った音は使っていません）。
+各録音のライセンスに従い、作者と出典を記載します。CC BY-SA の録音は、加工(切り出し・つなぎ合わせ)した音声も同じ CC BY-SA で提供します。
+
+■ エンジン音
+・Ferrari 458 Italia.ogg
+   作者: Edvvc / ライセンス: CC BY-SA 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Ferrari_458_Italia.ogg
+   使用している車: ダンボールギーニ・テメラリーオ
+・Ferrari 599 GTO.ogg
+   作者: Edvvc / ライセンス: CC BY-SA 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Ferrari_599_GTO.ogg
+   使用している車: フェラーニ・エンゾ
+・Ferrari 599 HGTE.ogg
+   作者: Edvvc / ライセンス: CC BY-SA 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Ferrari_599_HGTE.ogg
+   使用している車: フェラーニ・プロサンゲ
+・Autostarten und wegfahren 01.ogg
+   作者: Huhu / ライセンス: CC BY-SA 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Autostarten_und_wegfahren_01.ogg
+   使用している車: ホネダ・アクチィ
+・Lamborghini Aventador LP700-4 (2011).ogg
+   作者: Edvvc / ライセンス: CC BY-SA 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Lamborghini_Aventador_LP700-4_(2011).ogg
+   使用している車: ダンボールギーニ・クンタッシ、ダンボールギーニ・レブエルトン
+・2002-Honda-F20C.ogg
+   作者: Tyler R / ライセンス: CC BY 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:2002-Honda-F20C.ogg
+   使用している車: ホネダ・シビッグ TYPE R
+・Porsche 997 GT3 RS.ogg
+   作者: Edvvc / ライセンス: CC BY-SA 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Porsche_997_GT3_RS.ogg
+   使用している車: ポルシー・GT3 SD
+・Nissan GT-R SpecV.ogg
+   作者: Edvvc / ライセンス: CC BY-SA 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Nissan_GT-R_SpecV.ogg
+   使用している車: ニッサル・GT-R
+・Lexus IS-F dynamometer 2UR-GSE (2008).ogg
+   作者: Altair78 / ライセンス: CC BY-SA 4.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Lexus_IS-F_dynamometer_2UR-GSE_(2008).ogg
+   使用している車: レクシス・LC500
+・Lexus LFA revving 1LR-GUE (2009).ogg
+   作者: Altair78 / ライセンス: CC BY-SA 4.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Lexus_LFA_revving_1LR-GUE_(2009).ogg
+   使用している車: トヨメ・GR GT
+・McLaren MP4-12C.ogg
+   作者: Edvvc / ライセンス: CC BY-SA 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:McLaren_MP4-12C.ogg
+   使用している車: マクルーレン・セナ
+・Mercedes-Benz SLS AMG.ogg
+   作者: Edvvc / ライセンス: CC BY-SA 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Mercedes-Benz_SLS_AMG.ogg
+   使用している車: メンデルス・ベソツAMG GTB
+・Toyota WRC Celica ST185 GT-Four (1992).ogg
+   作者: Edvvc / ライセンス: CC BY-SA 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Toyota_WRC_Celica_ST185_GT-Four_(1992).ogg
+   使用している車: シルルア S13
+・Toyota WRC Celica ST205 GT-Four (1995).ogg
+   作者: Edvvc / ライセンス: CC BY-SA 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Toyota_WRC_Celica_ST205_GT-Four_(1995).ogg
+   使用している車: シルルア S14
+・Bugatti Veyron Grand Sport.ogg
+   作者: Edvvc / ライセンス: CC BY-SA 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Bugatti_Veyron_Grand_Sport.ogg
+   使用している車: ブガッツィ・ハヤイヤーツォ
+・NISSAN VQ35HR engine.ogg
+   作者: TTTNIS / ライセンス: Public domain / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:NISSAN_VQ35HR_engine.ogg
+   使用している車: ホネダ・NSZ、パトカー
+・Jaguar XKR (2009).ogg
+   作者: Edvvc / ライセンス: CC BY-SA 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Jaguar_XKR_(2009).ogg
+   使用している車: エンジン換装:スーパーチャージャー
+・Diesel Start-Idle-Revs MZ000004.wav
+   作者: DAVESTALKER / ライセンス: Creative Commons 0 / 出典: Freesound https://freesound.org/s/443319/
+   使用している車: ミツビス・キャソター
+・truck big diesel engine work up a hill sustained rev and pass by2.flac
+   作者: kyles / ライセンス: Creative Commons 0 / 出典: Freesound https://freesound.org/s/637914/
+   使用している車: ミツビジ・ダンプファイタ
+・Toyota Altezza Lexus IS200 1G-FE Cold Start, idling, accelerate, turn off
+   作者: qopsinonstudios / ライセンス: Attribution / 出典: Freesound https://freesound.org/s/768643/
+   使用している車: ニッサル・R32GTR、ニッサル・セフィーロ、トヨメ・マーカⅡ
+・India Bus Ride (inside, Engine Sound, Honking, Traffic, indistinguishable Voices)
+   作者: Alcappuccino / ライセンス: Creative Commons 0 / 出典: Freesound https://freesound.org/s/263623/
+   使用している車: ギモ・セレナ(観光バス)
+・mercedes benz c43 AMG exhaust rev slow rear
+   作者: jerry.berumen / ライセンス: Attribution / 出典: Freesound https://freesound.org/s/772801/
+   使用している車: ホネダ・NSZ-typeS、エンジン換装:ツインターボ
+・Acceleration of an electric car
+   作者: justVova / ライセンス: Creative Commons 0 / 出典: Freesound https://freesound.org/s/761685/
+   使用している車: デジラ・ロードスター
+・S63 AMG V8 Engine Revs
+   作者: marcelweiss / ライセンス: Creative Commons 0 / 出典: Freesound https://freesound.org/s/505321/
+   使用している車: BPM・750Li
+・slow 50c  scooter street 200420_0157.wav
+   作者: klankbeeld / ライセンス: Attribution / 出典: Freesound https://freesound.org/s/622408/
+   使用している車: ホネダ・スーパーカバ
+・3008-start-idle-rev-shutoff.wav
+   作者: Mihacappy / ライセンス: Creative Commons 0 / 出典: Freesound https://freesound.org/s/815853/
+   使用している車: トヨメ・ヤリサ、ダイハッツ・ムブーンカスタム、ススキ・スイント
+・Import car revs on Chassis Dyno with Turbo.wav
+   作者: editboy23 / ライセンス: Creative Commons 0 / 出典: Freesound https://freesound.org/s/496171/
+   使用している車: シルルア S15(＋スーパーシルエット)、エンジン換装:ターボ
+・Porsche Macan - engine and exhaust sound (YouTube e-yPgEy2uhY).opus
+   作者: Erwin Lindsen (YouTube) / ライセンス: CC BY 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Porsche_Macan_-_engine_and_exhaust_sound_(YouTube_e-yPgEy2uhY).opus
+   使用している車: トヨメ・ランドクルーザ300
+・Gilera Runner 2007 revs backfire cold idle
+   作者: lovretta / ライセンス: Creative Commons 0 / 出典: Freesound https://freesound.org/s/140384/
+   使用している車: ホネダ・モトコンポ
+・Porsche 992 - engine and exhaust sound (YouTube PqvY5ONBjxw).opus
+   作者: Mr.Alexandre (YouTube) / ライセンス: CC BY 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Porsche_992_-_engine_and_exhaust_sound_(YouTube_PqvY5ONBjxw).opus
+   使用している車: ポルシー・911 タルガ 4S
+・Honda Prelude - engine and exhaust sound (YouTube L8Bb5oBwi7M).opus
+   作者: MMP media (YouTube) / ライセンス: CC BY 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Honda_Prelude_-_engine_and_exhaust_sound_(YouTube_L8Bb5oBwi7M).opus
+   使用している車: マサダ・デミノ、ホネダ・プリンリュード
+・Datsun 240Z - engine and exhaust sound (YouTube onKs-1u-Aeo).opus
+   作者: Played N Faved - Sound Effects &amp; Stock Footage (YouTube) / ライセンス: CC BY 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Datsun_240Z_-_engine_and_exhaust_sound_(YouTube_onKs-1u-Aeo).opus
+   使用している車: ニッサル・フェルメン240Z
+・Ford Mustang GT (S550) - engine and exhaust sound (YouTube 2ceiDjGgpI8).opus
+   作者: Cestni dirkač (YouTube) / ライセンス: CC BY 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Ford_Mustang_GT_(S550)_-_engine_and_exhaust_sound_(YouTube_2ceiDjGgpI8).opus
+   使用している車: エンジン換装:V8
+・Nissan 350Z - engine and exhaust sound (YouTube zNpHriHrNl0).opus
+   作者: KG's Garage (YouTube) / ライセンス: CC BY 3.0 / 出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Nissan_350Z_-_engine_and_exhaust_sound_(YouTube_zNpHriHrNl0).opus
+   使用している車: ニッサル・フェルメンZ
+
+■ 以前からの実車録音（ご提供いただいた録音）
+・AE86(4A-GE)／ダンボールギーニ・ウベンタドーム／トヨメ・プリンスミサイル／トヨメ・アルフォート／ダイハン・コンペ／スボール・インスレッサ／トヨメ・GR86／RX-8(ロータリー: マサダ・RZ7、RZ8)／ハイカム換装
+
+■ タイヤ・ドリフト・爆発（Freesound / CC0）
+・タイヤのスキール: https://freesound.org/s/71739/ (CC0)
+・ドリフトのスクリール: https://freesound.org/s/614627/ (CC0)
+・ドリフトの煙(バーンアウト): https://freesound.org/s/628044/ (CC0)
+・爆発(車両火災): https://freesound.org/s/843101/ (CC0)
+・爆発: https://freesound.org/s/843247/ (CC0)
+
+■ 衝突音（Freesound）
+・強: 実際の交通事故(車内録音): 「Car accident. Real. Interior.」 作者 softwalls / Creative Commons 0 / https://freesound.org/s/449062/
+・弱: 車体への打撃: 「Car Accident Steering Wheel Impact Body Movement Interior Night — 2015 Mazda CX-5 T09-T10」 作者 tickle_feet_frida / Creative Commons 0 / https://freesound.org/s/848307/
+・中: 車とバイクの衝突: 「240713_2785-2_FR_Car_and_motorcycle_crash」 作者 kevp888 / Attribution / https://freesound.org/s/746501/
+・弱: ボンネットの打撃: 「Hood Impact」 作者 LPA134 / Creative Commons 0 / https://freesound.org/s/329516/
+・強: 金属とガラス破片: 「custom_metal_crash_with_glass_debris_03022026」 作者 Artninja / Creative Commons 0 / https://freesound.org/s/847085/
+・破片: 「Fall debris (crash)」 作者 xkeril / Creative Commons 0 / https://freesound.org/s/703248/
+・中: 金属塊: 「Loud Bang Crashing Metal Chunk Dropped in Metal Dumpster」 作者 qubodup / Creative Commons 0 / https://freesound.org/s/859154/
+・中: 金属の衝撃: 「metal crash 4 heavy.wav」 作者 Halleck / Attribution / https://freesound.org/s/121658/
+・壁を擦る音: 「metal scraping cement.wav」 作者 BruceFenn_190335 / Attribution / https://freesound.org/s/541539/
