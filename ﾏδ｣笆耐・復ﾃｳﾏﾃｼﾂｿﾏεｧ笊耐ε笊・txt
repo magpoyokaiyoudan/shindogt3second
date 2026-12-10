@@ -1,7 +1,0 @@
-神道 -Shindo-　地形・景観更新版
-ZIPを展開して index.html を開いてください。スマホ・大黒PAの外部素材等は、フォルダ一式を静的Webサーバーに置いてアクセスしてください。
-国土地理院の標高タイル（dem_png）と全国最新写真（シームレス）を加工して作成。https://maps.gsi.go.jp/development/ichiran.html
-杖突峠・いろは坂・榛名山周辺は約32m間隔にしたDEMを、既存の走行路に合わせて相対配置・補間。路肩の当たり判定に合わせ切土を調整。樹木はゲーム用に配置。
-諏訪、杖突峠、日光、榛名山、鈴鹿、富士スピードウェイ、富士山、湾岸、C1、大黒は各代表地点からの360度の標高と写真による遠景。走行位置ごとの眺望は近似。富士山の走行路、諏訪サーキット、オープンワールドはゲーム用の創作を含みます。
-路面・植生はPoly Haven CC0（Asphalt 04、Grass Ground、Forest Floor、Rocky Terrain 02、Fir Tree 01、Tree Small 02）。https://polyhaven.com/
-Three.js r128 ライセンスは graphics/three-LICENSE.txt。
