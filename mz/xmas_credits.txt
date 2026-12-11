@@ -1,0 +1,17 @@
+SHINDO CHRISTMAS 2026 / クリスマス車両 第1弾 で使った素材
+
+■ エンジン音(実車の録音)
+・カワザキ・ニンジャ H2 … "Lextek XP13C Exhaust Sound- Kawasaki ZX-6R 2014"
+  作者: Lextek Products / ライセンス: CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+  出典: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Lextek_XP13C_Exhaust_Sound-_Kawasaki_ZX-6R_2014.ogg
+  加工: 必要な区間の切り出し・音量の正規化・グレイン再生用の音程データの付与
+・ホネダ・プリンリュード / Z2000 … ゲームに収録済みの F20C(S2000)の実車録音
+・ニッサル・GT-R50 … ゲームに収録済みの GT-R の実車録音(VR38DETT)
+
+■ 3Dモデル
+・クリスマス車両6台と ニッサル・GT-R50 by イタルデザイン は、ご提供いただいたモデルデータを変換して使用(ロゴ・エンブレムは元のまま)
+・クリスマス車両 第2弾の4台(チェイサー・BRZ・マークX GR・インテグラ)も、ご提供いただいたモデルデータを変換して使用
+
+■ ゲーム内で新しく作ったもの(外部素材なし)
+・サンタの衣装、牽引車 SANTA EXPRESS、プレゼントの箱、家のイルミネーション、受け取り所のツリー、
+  限定ホイール「スノーフレーク」、電飾・トナカイの角・赤い鼻・ルーフのプレゼント、イベント画面
