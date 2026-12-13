@@ -1,0 +1,102 @@
+name: SHINDO old URL migration
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish to the old GitHub Pages URL (only after checking the preview build)'
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build migration pages without changing original repository files
+        shell: bash
+        run: |
+          python3 - <<'PYBUILD'
+          from pathlib import Path
+          import shutil, re
+          root=Path('.')
+          source=root/'index.html'
+          old=source.read_text(encoding='utf-8')
+
+          def once(text, needle, replacement):
+              if text.count(needle)!=1:
+                  raise SystemExit(f'Unexpected original game version: expected one anchor {needle[:100]!r}, got {text.count(needle)}. No deployment.')
+              return text.replace(needle,replacement,1)
+
+          # Keep the original registration and linking handlers; never read or display passwords.
+          for anchor in ["localStorage.getItem('gt3acct')", "$('mpGo').onclick=async()=>{", "$('mpSetBtn').onclick=async()=>{", 'function openAcct(){', 'async function main(){']:
+              if anchor not in old: raise SystemExit('Missing required account code: '+anchor)
+          site=Path('_site');site.mkdir(exist_ok=False)
+          # Copy only original public assets, not the original game HTML or any repository internals.
+          for p in root.iterdir():
+              if p.name.startswith('.') or p.name in ('_site','index.html','sw.js'):
+                  continue
+              if p.is_dir():
+                  shutil.copytree(p,site/p.name,ignore=shutil.ignore_patterns('*.html','*.htm','.git','.github','*.zip','*.whl','*.exe','*.rar'))
+              elif p.suffix.lower() in {'.png','.jpg','.jpeg','.webp','.svg','.ico','.gif','.mp3','.wav','.ogg','.js','.css','.webmanifest','.woff','.woff2','.json','.bin'}:
+                  shutil.copy2(p,site/p.name)
+
+          landing='''<!doctype html>
+          <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>SHINDO GT3 second | 移転のお知らせ</title>
+          <style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#242b37 0,#090b0e 65%);color:#f5f6f8;font:16px/1.75 system-ui,sans-serif;display:grid;place-items:center;padding:28px 18px}main{width:min(100%,620px)}header{letter-spacing:.2em;color:#aeb8c8;font-size:12px;font-weight:700}h1{font-size:clamp(29px,7vw,43px);line-height:1.2;letter-spacing:-.04em;margin:24px 0 16px}.card{border:1px solid #343c49;background:#141820;border-radius:16px;padding:22px;margin:24px 0}.btn{display:block;text-align:center;text-decoration:none;color:#09121e;background:#e3eafa;font-weight:800;padding:15px;border-radius:10px;margin:16px 0}.secondary{background:#2a3444;color:#f1f4fa}.url{font-size:13px;color:#b9cbe3;overflow-wrap:anywhere}.warning{color:#ffe1a5}small{color:#a8b0be}h2{font-size:19px;margin:0 0 10px}#email{overflow-wrap:anywhere;color:#eef6ff;font-weight:700} [hidden]{display:none!important}</style></head><body><main><header>KOIHARU GAMES / SHINDO GT3 SECOND</header><h1>新URLに移動しました！</h1><p>旧URLでのゲーム提供は終了しました。今後は新しいサイトでお楽しみください。</p><a class="url" href="https://shindo-gt3-second.pages.dev/">https://shindo-gt3-second.pages.dev/</a><section class="card"><h2>KOIHARUアカウント</h2><p id="status">端末の登録情報を確認しています。</p><p id="email" hidden></p><div id="guest" hidden><p><strong>今すぐ登録し、データを保持しましょう！</strong></p><p class="warning">⚠️ アカウントを作らずに新URLに移行した場合、旧端末のデータを引き継げない可能性があります。</p><a class="btn secondary" href="account-transfer.html">旧データを引き継ぐために登録・連携する</a><p><small>新規プレイヤーの場合はこの案内を無視し、新URLに移行してください。</small></p></div><small>マグぽよアカウントはKOIHARUアカウントに名称変更しました。</small></section><a class="btn" href="https://shindo-gt3-second.pages.dev/">新URLへ移動する →</a><small>アカウントやセーブデータは、このページを表示しただけでは削除されません。パスワードを忘れた場合は新サイトの再設定機能をご利用ください。</small></main>
+          <script>try{const a=JSON.parse(localStorage.getItem('gt3acct')||'null');const s=document.getElementById('status'),e=document.getElementById('email'),g=document.getElementById('guest');if(a&&a.code&&a.mp){s.textContent='こちらのアカウントで新URLにログインしてください。';e.hidden=false;e.textContent=a.em?'あなたの登録メールアドレスはこちらです：'+a.em:'登録メールアドレスがこの端末に保存されていません。';}else{s.textContent=a&&a.code?'メールアドレスの連携がまだ確認できません。':'メールアドレス連携済みのアカウントがこの端末に見つかりませんでした。';g.hidden=false;}}catch(e){document.getElementById('status').textContent='登録情報を読み込めませんでした。データを消去せず確認してください。';document.getElementById('guest').hidden=false;}if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}</script></body></html>'''
+          (site/'index.html').write_text(landing,encoding='utf-8')
+          (site/'404.html').write_text(landing.replace('href="account-transfer.html"','href="/shindogt3second/account-transfer.html"').replace("register('./sw.js')","register('/shindogt3second/sw.js')"),encoding='utf-8')
+
+          style='''<style id="migration-only-style">html,body{background:#11151d!important;color:white!important}body>*:not(#migrationNotice):not(#acct){display:none!important}#migrationNotice{position:fixed;z-index:2147483647;top:0;left:0;right:0;padding:14px 16px;background:#151d28;border-bottom:1px solid #546172;color:#fff;font:15px/1.6 system-ui,sans-serif;max-height:36vh;overflow:auto}#migrationNotice a{color:#a9d5ff}#acct{position:fixed!important;inset:0!important;padding:170px 18px 28px!important;overflow:auto!important;background:#11151d!important;z-index:2147483646!important;display:flex!important;flex-direction:column!important;align-items:center!important;transform:none!important;opacity:1!important;visibility:visible!important}#acct>:not(h2):not(#acHead):not(#acIn):not(#acEm){display:none!important}#acIn>.card:not(:has(#mpGo)),#acBon{display:none!important}#acct h2{font-size:22px!important}#acct .card{max-width:540px!important;width:100%!important}body.migration-linked #acct{display:none!important}#migrationError{color:#ffcda0}</style>'''
+          notice='''<div id="migrationNotice"><strong>データ引き継ぎ専用画面</strong><br><span id="migrationStatus">準備中です。ゲームは起動しません。</span><br><a href="./index.html">移転案内へ戻る</a>　<a href="https://shindo-gt3-second.pages.dev/">新URLへ</a><div id="migrationError" role="alert"></div></div>'''
+          # Keep original credentials input and login flow on the original trusted origin.
+          # No game rendering loop, racing, automatic cloud session or automatic redirect.
+          old=once(old,'</head>',style+'</head>')
+          old=once(old,'<body>','<body>'+notice)
+          old=once(old,'await (window.__rdGate||Promise.resolve())','await Promise.resolve()')
+          old=once(old,'function startRace(){','function startRace(){return;')
+          old=once(old,'function startSession(){','function startSession(){return;')
+          old=once(old,"wxInit();setUI();resize();buildRace();show('menu');requestAnimationFrame(loop);await stage(99,'最終準備中');try{G3.boot&&G3.boot()}catch(e){console.warn(e)}",'''WEL=false;WELOLD=false;openAcct();
+          const migrationStatus=document.getElementById('migrationStatus');
+          const migrationUpdate=()=>{if(ACC&&ACC.mp){document.body.classList.add('migration-linked');migrationStatus.textContent='メール連携済みです。新URLで同じアカウントにログインしてください。';}else{migrationStatus.textContent=ACC?'今のアカウントにメールアドレスを連携してください。':'今のセーブを保持するには、未使用のメールアドレスで新規登録してください。';}};
+          migrationUpdate();setInterval(migrationUpdate,600);''')
+          # Keep all keyboard input away from the hidden game while retaining typing in account fields.
+          old=once(old,'</body>', '''<script>addEventListener('keydown',e=>{e.stopImmediatePropagation()},true);addEventListener('keyup',e=>{e.stopImmediatePropagation()},true);addEventListener('error',()=>{const t=document.getElementById('migrationError');if(t)t.textContent='読み込みに問題が発生した場合は、データを消去せず再読み込みしてください。';});</script></body>''')
+          # Prevent original service worker registration from affecting this build beyond the migration worker.
+          (site/'account-transfer.html').write_text(old,encoding='utf-8')
+          (site/'sw.js').write_text("const VER='migration-20261213';\nself.addEventListener('install',()=>self.skipWaiting());\nself.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));\nself.addEventListener('fetch',e=>{if(e.request.mode==='navigate')e.respondWith(fetch(e.request,{cache:'no-store'}));});\n",encoding='utf-8')
+          (site/'.nojekyll').touch()
+          print('Prepared migration page and account-only copy; repository and browser storage not cleared.')
+          PYBUILD
+      - name: Upload preview for inspection
+        if: ${{ !inputs.publish }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: migration-preview
+          path: _site/
+      - name: Configure GitHub Pages
+        if: ${{ inputs.publish }}
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        if: ${{ inputs.publish }}
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    if: ${{ inputs.publish }}
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish migration notice
+        id: deployment
+        uses: actions/deploy-pages@v4
